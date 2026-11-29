@@ -6,8 +6,8 @@
 
 Container images for the another-agentic family and for self-hosting OpenHands Agent Canvas, with toolchains baked in:
 `agent-canvas`, `workspace` and `app-factory`. Every tool change goes in `toolchains/install.sh` (run by `agent-canvas` and
-`workspace`) and in **both** Dockerfiles' pins and smoke tests. What each image holds, who consumes it and how it is
-checked: [docs/reference/images.md](docs/reference/images.md). All docs: [docs/README.md](docs/README.md).
+`workspace`) and in **both** Dockerfiles' pins and smoke tests. What each image holds, who consumes it and its
+checks: [docs/reference/images.md](docs/reference/images.md). All docs: [docs/README.md](docs/README.md).
 
 ## How we work
 

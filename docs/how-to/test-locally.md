@@ -16,7 +16,7 @@ shellcheck-clean. README.md "Local testing" is the user-facing guide.
   under the runtime user's `$HOME` unless the image pre-creates the directory
   (a missing mount parent is root-owned). Volumes go on `/work` and on paths
   the agent-canvas image declares (`~/.openhands`, `/projects`).
-- **Pins.** WireMock, `workspace` and `agent-canvas` are pinned by
+- **Pins.** Pin WireMock, `workspace` and `agent-canvas` by
   tag and digest. After a release you want to try, bump them in
   `compose.yaml` and check anonymous pull (see [the how-to](check-anonymous-pull.md)).
 - **Mocks must match real client behaviour.** Verify a mapping change with the
