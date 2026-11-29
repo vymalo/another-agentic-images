@@ -24,7 +24,9 @@ GB), so a full build takes a while and needs disk. Both builds use the **reposit
 git config core.hooksPath .githooks                                               # once per clone
 docker buildx build --check --platform linux/amd64 -f agent-canvas/Dockerfile .   # lint (repo root is the context)
 docker buildx build --check --platform linux/amd64 -f workspace/Dockerfile .      # lint
-sh -n toolchains/install.sh && sh tools/check-pins.sh                             # syntax; shared pins equal
+sh tools/pins-table.sh                                                           # the README's pinned-tools table, generated
+sh -n toolchains/install.sh && sh tools/check-pins.sh                             # syntax; shared pins equal and the README table current
+shellcheck tools/pins-table.sh tools/check-pins.sh                               # clean
 shellcheck tools/check-devcontainer.sh                                            # clean
 docker compose --profile '*' config -q && shellcheck dev/*.sh                     # compose.yaml valid for every profile; dev scripts clean
 docker compose up -d --wait mock-openai mock-anthropic                            # the mocks (README.md "Local testing")

@@ -33,7 +33,8 @@ not an image-metadata property, so the image cannot set it. `tools/check-devcont
 Dockerfile, run once as root). The recipe lives there; each Dockerfile keeps its
 base, the version `ARG`s, the `ENV` lines and the smoke test. Every tool change
 goes in the script, and in **both** Dockerfiles' pins and smoke tests.
-`tools/check-pins.sh` (run by both workflows) fails if the shared pins differ.
+`tools/check-pins.sh` (run by every image workflow) fails if the shared pins differ, and if
+README.md's pinned-tools table is not what `tools/pins-table.sh` generates from the Dockerfiles.
 `tools/check-language-servers.sh <image>` (run by both workflows after the build)
 proves the four servers answer: no network, the runtime user, one fixture per
 language in `tools/lsp-fixtures/` with a deliberate error, driven by
@@ -174,7 +175,9 @@ shellcheck-clean. README.md "Local testing" is the user-facing guide.
 docker buildx build --check --platform linux/amd64 -f agent-canvas/Dockerfile .   # lint (repo root is the context)
 docker buildx build --check --platform linux/amd64 -f workspace/Dockerfile .      # lint
 docker buildx build --check --platform linux/amd64 -f app-factory/Dockerfile .    # lint
-sh -n toolchains/install.sh && sh tools/check-pins.sh                             # syntax; shared pins equal
+sh tools/pins-table.sh                                                           # the README's pinned-tools table, generated
+sh -n toolchains/install.sh && sh tools/check-pins.sh                             # syntax; shared pins equal and the README table current
+shellcheck tools/pins-table.sh tools/check-pins.sh                               # clean
 sh tools/check-devcontainer.sh <image>                                            # the devcontainer CLI can use a built workspace image (docker, node, jq)
 shellcheck tools/check-devcontainer.sh                                            # clean
 sh tools/check-language-servers.sh <image>                                        # the four language servers answer in a built image (docker; no network)
