@@ -57,6 +57,17 @@ and zero Kubernetes/Helm/CNPG tools. Its workflow runs `check-devcontainer.sh`,
 `check-language-servers.sh`, a login-shell smoke test, and a dedicated Dart LSP
 probe (`dart language-server --protocol=lsp`) against `app-factory/lsp-fixture/`.
 
+## How we work
+
+This repository follows AA-SSDLC. Load the `aa-ssdlc` skill before any change. It holds the
+gates, the risk tiers and the documentation rules. Install or update the skills with
+`npx skills add vaam-apps/aa-ssdlc`, pinned in `skills-lock.json`.
+
+Rules of this repository that override the skills:
+
+- For an image change, the guardrails are the "Layout contract" and the smoke test the `change-image` skill describes. Do not loosen them.
+- Merge only after the pull request's own image build is green (see "Release flow").
+
 ## Layout contract — every change must keep these true
 
 1. **Toolchains live under `/opt`, never under `$HOME`** (Node, when the base
@@ -102,6 +113,7 @@ their files. `change-image` is first-party and not in the lockfile.
 
 | When you are… | Use |
 |---|---|
+| Starting any change; the gates, risk tiers and change records | **`aa-ssdlc`** (it routes to the other `aa-*` skills) |
 | Changing an image, a toolchain pin or an image workflow | **`change-image`** (repo skill) |
 | Working on the coder image built on `workspace`, or bumping adam-rs (pin by tag and digest) | `adam-coder-deploy`, `adam-upgrade` |
 
