@@ -6,7 +6,7 @@ Container images for the another-agentic family (another-agentic-platform, anoth
 |---|---|---|---|---|
 | [`agent-canvas`](#agent-canvas) | OpenHands Agent Canvas plus the toolchains | upstream `ghcr.io/openhands/agent-canvas` | `<agent-canvas version>-<sha7>` (immutable); `<version>` and `latest` (moving) | `WhyThatFunction/home-os` (Application `agent-canvas`) |
 | [`workspace`](#workspace) | The same toolchains, no Agent Canvas: the runtime for coder agents, and a [dev container](#use-it-as-a-dev-container) base | `debian:trixie-slim` | `<rust toolchain>-<sha7>` (immutable); `latest` (moving) | the adam-rs coder and its run pods; any repository's `devcontainer.json` |
-| [`app-factory`](#app-factory) | `workspace` extended with App Factory tooling (`fsp`, `cratestack`, `sqlx`, OpenJDK 21, Android SDK cmdline-tools) | `ghcr.io/vymalo/another-agentic-images/workspace` | `<rust toolchain>-<sha7>` (immutable); `latest` (moving) | the App Factory coder agents (`another-agentic-system` `compose.factory.yaml`) |
+| [`app-factory`](#app-factory) | `workspace` extended with App Factory tooling (`fsp`, `cratestack`, `sqlx`, `flutter_rust_bridge_codegen`, `cargo-ndk`, OpenJDK 21, Android SDK + NDK) | `ghcr.io/vymalo/another-agentic-images/workspace` | `<rust toolchain>-<sha7>` (immutable); `latest` (moving) | the App Factory coder agents (`another-agentic-system` `compose.factory.yaml`) |
 
 `agent-canvas` and `workspace` run the same install script, [`toolchains/install.sh`](toolchains/install.sh), so they provide identical base tools. `app-factory` layers App Factory tools on top of `workspace`. Build from the repo root: `docker buildx build -f <image>/Dockerfile .`
 
@@ -34,9 +34,12 @@ Every tool the images bake in and the `ARG` that pins it, generated from the Doc
 | fsp | `FSP_VERSION` | — | — | 0.26.0 |
 | cratestack | `CRATESTACK_VERSION` | — | — | 0.20.6 |
 | sqlx | `SQLX_CLI_VERSION` | — | — | 0.9.1 |
+| flutter_rust_bridge_codegen | `FLUTTER_RUST_BRIDGE_CODEGEN_VERSION` | — | — | 2.13.0 |
+| cargo-ndk | `CARGO_NDK_VERSION` | — | — | 4.1.2 |
 | Android compile SDK | `ANDROID_COMPILE_SDK` | — | — | 36 |
 | Android build-tools | `ANDROID_BUILD_TOOLS` | — | — | 36.1.0 |
 | Android cmdline-tools | `ANDROID_CMDLINE_TOOLS_ARCHIVE` | — | — | commandlinetools-linux-15859902_latest.zip |
+| Android NDK | `ANDROID_NDK_VERSION` | — | — | 28.2.13676358 |
 <!-- pins:end -->
 
 ## Features
@@ -47,7 +50,7 @@ Every tool the images bake in and the `ARG` that pins it, generated from the Doc
 |---|---|---|---|
 | Images | `agent-canvas`: upstream Agent Canvas, pinned by tag and digest, plus the toolchains | ✅ | Built, smoke-tested as uid 10001 and published by `agent-canvas.yml` ([below](#agent-canvas)) |
 | Images | `workspace`: the same toolchains on `debian:trixie-slim`, user `agent`, no agent process | ✅ | Built, smoke-tested and published by `workspace.yml` ([below](#workspace)) |
-| Images | `app-factory`: `workspace` plus `fsp`, `cratestack`, `sqlx`, OpenJDK 21 and the Android SDK | ✅ | Built and smoke-tested by `app-factory.yml`; its base is the `workspace` image pinned by tag and digest ([below](#app-factory)) |
+| Images | `app-factory`: `workspace` plus `fsp`, `cratestack`, `sqlx`, `flutter_rust_bridge_codegen`, `cargo-ndk`, OpenJDK 21 and the Android SDK + NDK | ✅ | Built and smoke-tested by `app-factory.yml`; its base is the `workspace` image pinned by tag and digest ([below](#app-factory)) |
 | Images | One install script for the shared toolchains, shared pins held equal | ✅ | [`toolchains/install.sh`](toolchains/install.sh); `tools/check-pins.sh` runs in every image workflow |
 | Toolchains | Rust (rustup, clippy, rustfmt, `wasm32`), `just`, `cargo-nextest`, `cargo-deny`, `sccache` | ✅ | Each has a line in each image's smoke test |
 | Toolchains | Flutter and Dart, web artifacts precached | ✅ | |
@@ -190,15 +193,18 @@ npx --yes @devcontainers/cli@0.89.0 exec --workspace-folder . bash -lc 'whoami; 
 
 ## `app-factory`
 
-`ghcr.io/vymalo/another-agentic-images/app-factory`: extends [`workspace`](#workspace) (`ARG BASE_IMAGE`, pinned by tag and digest) with the CLI and Android SDK toolchains needed by the App Factory coder agents (`another-agentic-system` `compose.factory.yaml`).
+`ghcr.io/vymalo/another-agentic-images/app-factory`: extends [`workspace`](#workspace) (`ARG BASE_IMAGE`, pinned by tag and digest) with the CLI and Android SDK/NDK toolchains needed by the App Factory coder agents (`another-agentic-system` `compose.factory.yaml`).
 
 | Tool | Version | Location | Notes |
 |---|---|---|---|
 | `fsp` (Fespalier CLI) | `0.26.0` | `/opt/app-factory/bin/fsp` | SHA256-verified `x86_64-unknown-linux-gnu` release tarball |
 | `cratestack` (CrateStack CLI) | `0.20.6` | `/opt/app-factory/bin/cratestack` | SHA256-verified `x86_64-unknown-linux-gnu` release tarball (`CRATESTACK_REQUIRE_VERSION=0.20.6`) |
-| `sqlx`, `cargo-sqlx` | `0.9.1` | `/opt/cargo/bin/` | Built with `--locked --no-default-features --features postgres,rustls` using a temporary `CARGO_HOME` so `/cache` stays empty |
+| `sqlx`, `cargo-sqlx` | `0.9.1` | `/opt/cargo/bin/` | Built with `--locked --no-default-features --features postgres,rustls` using a temporary `CARGO_HOME` so `/cache` stays empty. Kept while the template's server still uses Postgres (`apps/server/migrations/postgres`); the SQLite rebuild (ANR-876) drops it |
+| `flutter_rust_bridge_codegen` | `2.13.0` | `/opt/cargo/bin/` | The template's client is a Rust core behind flutter_rust_bridge; `cargo install --locked` with a temporary `CARGO_HOME` |
+| `cargo-ndk` | `4.1.2` | `/opt/cargo/bin/` | `cargo ndk` drives the Android cross-build against `ANDROID_NDK_HOME` |
+| Rust targets | `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`, `wasm32-unknown-unknown` | `/opt/rustup` | Added as the runtime user (`10001`) so the toolchain stays writable; `wasm32-unknown-unknown` comes from the `workspace` base |
 | OpenJDK | `21` (`openjdk-21-jdk-headless`) | `/usr/lib/jvm/java-21-openjdk-amd64` | `JAVA_HOME` set in `ENV` and `/etc/profile.d/20-app-factory.sh` |
-| Android SDK | `cmdline-tools;22.0`, `platform-tools`, `platforms;android-36`, `build-tools;36.1.0` | `/opt/android-sdk` | SHA256-verified `commandlinetools-linux-15859902_latest.zip`, pre-warmed `android-cli` in `ANDROID_USER_HOME=/opt/android-sdk/.android`, licenses pre-accepted, owned by `agent` (`10001:10001`), `ANDROID_HOME` & `ANDROID_SDK_ROOT` set |
+| Android SDK | `cmdline-tools;22.0`, `platform-tools`, `platforms;android-36`, `build-tools;36.1.0`, `ndk;28.2.13676358` | `/opt/android-sdk` | SHA256-verified `commandlinetools-linux-15859902_latest.zip`, pre-warmed `android-cli` in `ANDROID_USER_HOME=/opt/android-sdk/.android`, licenses pre-accepted, owned by `agent` (`10001:10001`), `ANDROID_HOME`, `ANDROID_SDK_ROOT` & `ANDROID_NDK_HOME` set. The NDK is the version Flutter `3.50.1`'s `flutter.ndkVersion` resolves to |
 
 - **Inherited from `workspace`:** `rust-analyzer`, Rust `1.100.0`, Flutter `3.50.1`, Dart SDK (`dart language-server --protocol=lsp`), Node `26.13.1`, Go `1.27.4` + `gopls`, TypeScript + Pyright LSPs, coding-agent CLIs, `obscura`, `agent` (`10001:10001`), `/cache` (`1777`), `devcontainer.metadata`, and `ENTRYPOINT ["tini", "--"]`.
 - **Container-only:** contains zero Kubernetes/Helm/CNPG tools (`kubectl`, `helm`, `kustomize`, `cnpg`).

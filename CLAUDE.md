@@ -45,10 +45,14 @@ fixture and a line in that script.
 extends `ghcr.io/vymalo/another-agentic-images/workspace` via `ARG BASE_IMAGE`
 (keeping `workspace/Dockerfile`, `agent-canvas/Dockerfile`, `toolchains/install.sh`,
 and `tools/check-pins.sh` untouched). It installs pinned `fsp`, `cratestack`,
-`sqlx-cli` (into `/opt/cargo` with a temporary `CARGO_HOME` so `/cache` remains
-empty), `openjdk-21-jdk-headless`, and Android SDK `cmdline-tools` +
-`platform-tools` + `platforms;android-36` + `build-tools;36.1.0` under
-`/opt/android-sdk` (owned by `10001:10001`), with `/etc/profile.d/20-app-factory.sh`
+`sqlx-cli`, `flutter_rust_bridge_codegen` and `cargo-ndk` (into `/opt/cargo`
+with a temporary `CARGO_HOME` so `/cache` remains empty), the Rust Android
+targets (`aarch64-linux-android`, `armv7-linux-androideabi`,
+`x86_64-linux-android`; `wasm32-unknown-unknown` is the base's), `openjdk-21-jdk-headless`,
+and Android SDK `cmdline-tools` + `platform-tools` + `platforms;android-36` +
+`build-tools;36.1.0` + `ndk;28.2.13676358` under
+`/opt/android-sdk` (owned by `10001:10001`, with `ANDROID_NDK_HOME` set), with
+`/etc/profile.d/20-app-factory.sh`
 and zero Kubernetes/Helm/CNPG tools. Its workflow runs `check-devcontainer.sh`,
 `check-language-servers.sh`, a login-shell smoke test, and a dedicated Dart LSP
 probe (`dart language-server --protocol=lsp`) against `app-factory/lsp-fixture/`.
