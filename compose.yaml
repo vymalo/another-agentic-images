@@ -26,10 +26,11 @@
 name: another-agentic-images
 
 x-mock-env: &mock-env
-  # OpenCode: a custom @ai-sdk/openai-compatible provider pointing at mock-openai.
+  # OpenCode: a custom @ai-sdk/openai provider pointing at mock-openai: that package
+  # speaks the Responses API (POST /v1/responses); @ai-sdk/openai-compatible would speak Chat.
   # (No "$schema" key: "$" is Compose interpolation syntax.)
   OPENCODE_CONFIG_CONTENT: >-
-    {"provider":{"mock-openai":{"npm":"@ai-sdk/openai-compatible","name":"Mock OpenAI",
+    {"provider":{"mock-openai":{"npm":"@ai-sdk/openai","name":"Mock OpenAI",
     "options":{"baseURL":"http://mock-openai:8080/v1","apiKey":"sk-mock-not-a-real-key"},
     "models":{"mock-gpt":{"name":"Mock GPT","tool_call":true,"limit":{"context":128000,"output":4096}}}}},
     "model":"mock-openai/mock-gpt","small_model":"mock-openai/mock-gpt","autoupdate":false}
@@ -75,8 +76,7 @@ x-workspace: &workspace
       condition: service_healthy
 
 services:
-  # OpenAI-compatible: POST /v1/chat/completions (OpenCode), POST /v1/responses
-  # (Codex), GET /v1/models. Text, tool call and error scenarios, streaming or not.
+  # OpenAI Responses API: POST /v1/responses (OpenCode and Codex), GET /v1/models. Text, tool call and error scenarios, streaming or not.
   mock-openai:
     <<: *wiremock
     command: ["--port", "8080", "--disable-banner", "--max-request-journal-entries", "1000"]

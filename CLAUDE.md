@@ -159,8 +159,8 @@ curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $TOKEN" \
 ## Local testing
 
 `compose.yaml` (repo root) runs the images beside WireMock mocks of the model
-providers, so the baked CLIs work offline: `mock-openai` (`/v1/chat/completions`
-for OpenCode, `/v1/responses` for Codex), `mock-anthropic` (`/v1/messages` for
+providers, so the baked CLIs work offline: `mock-openai` (the Responses API,
+`/v1/responses`, for OpenCode and Codex: Responses is the default API, never Chat Completions), `mock-anthropic` (`/v1/messages` for
 Claude Code), `workspace` (published image, pinned), `workspace-build` (profile
 `build`, from `workspace/Dockerfile`), `agent-canvas` (profile `agent-canvas`).
 Mappings live in `dev/wiremock/<mock>/`; scenario switches (`[mock:tool-call]`,
