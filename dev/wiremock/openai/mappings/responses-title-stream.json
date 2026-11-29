@@ -1,12 +1,12 @@
 {
-  "name": "chat-after-tool-stream",
+  "name": "responses-title-stream",
   "priority": 2,
   "request": {
     "method": "POST",
-    "urlPath": "/v1/chat/completions",
+    "urlPath": "/v1/responses",
     "bodyPatterns": [
       {
-        "matchesJsonPath": "$.messages[?(@.role == 'tool')]"
+        "contains": "You are a title generator"
       },
       {
         "matchesJsonPath": "$[?(@.stream == true)]"
@@ -19,6 +19,6 @@
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache"
     },
-    "bodyFileName": "chat-stream-after-tool.txt"
+    "bodyFileName": "responses-stream-title.txt"
   }
 }

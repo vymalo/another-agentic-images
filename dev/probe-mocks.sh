@@ -39,26 +39,23 @@ status() {
   fi
 }
 
-# ---- mock-openai: chat completions (OpenCode)
-chat="$oa/v1/chat/completions"
+# ---- mock-openai: responses (OpenCode and Codex)
+resp="$oa/v1/responses"
 expect 'openai health'                   '"healthy"'                 "$oa/__admin/health"
 expect 'openai models'                   'mock-gpt'                  "$oa/v1/models"
-expect 'chat text'                       'Hello from mock-openai'    "$chat" -H "$json" -d '{"model":"m","messages":[{"role":"user","content":"hi"}]}'
-expect 'chat text, stream'               '^data: \[DONE\]'           "$chat" -H "$json" -d '{"model":"m","stream":true,"messages":[{"role":"user","content":"hi"}]}'
-expect 'chat tool call'                  '"tool_calls"'              "$chat" -H "$json" -d '{"model":"m","messages":[{"role":"user","content":"x [mock:tool-call]"}]}'
-expect 'chat tool call, stream'          '"name":"bash"'             "$chat" -H "$json" -d '{"model":"m","stream":true,"messages":[{"role":"user","content":"x [mock:tool-call]"}]}'
-expect 'chat after tool result'          'I created hello.txt'       "$chat" -H "$json" -d '{"model":"m","messages":[{"role":"user","content":"x [mock:tool-call]"},{"role":"tool","tool_call_id":"call_mock_1","content":"ok"}]}'
-expect 'chat after tool result, stream'  'I created hello.txt'       "$chat" -H "$json" -d '{"model":"m","stream":true,"messages":[{"role":"user","content":"x [mock:tool-call]"},{"role":"tool","tool_call_id":"call_mock_1","content":"ok"}]}'
-status 'chat rate limit (header)'        429 "$chat" -H "$json" -H 'X-Mock-Scenario: rate-limit' -d '{"model":"m","messages":[]}'
-status 'chat server error (prompt)'      500 "$chat" -H "$json" -d '{"model":"m","messages":[{"role":"user","content":"[mock:server-error]"}]}'
-
-# ---- mock-openai: responses (Codex)
-resp="$oa/v1/responses"
 expect 'responses text'                  'Hello from mock-openai'    "$resp" -H "$json" -d '{"model":"m","input":"hi"}'
 expect 'responses text, stream'          '^event: response.completed' "$resp" -H "$json" -d '{"model":"m","stream":true,"input":"hi"}'
-expect 'responses tool call, stream'     '"name":"exec_command"'     "$resp" -H "$json" -d '{"model":"m","stream":true,"input":"x [mock:tool-call]"}'
+expect 'responses tool call (codex)'     '"name":"exec_command"'     "$resp" -H "$json" -d '{"model":"m","stream":true,"input":"x [mock:tool-call]"}'
+expect 'responses tool call (opencode)'  '"name": *"bash"'           "$resp" -H "$json" -d '{"model":"m","input":"x [mock:tool-call]","tools":[{"type":"function","name":"bash","parameters":{}}]}'
+expect 'responses tool call, stream (opencode)' '"name":"bash"'      "$resp" -H "$json" -d '{"model":"m","stream":true,"input":"x [mock:tool-call]","tools":[{"type":"function","name":"bash","parameters":{}}]}'
 expect 'responses after tool output'     'I created hello.txt'       "$resp" -H "$json" -d '{"model":"m","input":[{"type":"function_call_output","call_id":"call_mock_1","output":"ok"}]}'
+expect 'responses after tool output, stream' 'I created hello.txt'  "$resp" -H "$json" -d '{"model":"m","stream":true,"input":[{"type":"function_call_output","call_id":"call_mock_1","output":"ok"}]}'
+expect 'responses title'                 'Mock session'              "$resp" -H "$json" -d '{"model":"m","input":"You are a title generator. x [mock:tool-call]"}'
+expect 'responses title, stream'         'Mock session'              "$resp" -H "$json" -d '{"model":"m","stream":true,"input":"You are a title generator. x [mock:tool-call]"}'
+status 'responses rate limit (header)'   429 "$resp" -H "$json" -H 'X-Mock-Scenario: rate-limit' -d '{"model":"m","input":"hi"}'
 status 'responses rate limit (prompt)'   429 "$resp" -H "$json" -d '{"model":"m","input":"[mock:rate-limit]"}'
+status 'responses server error (header)' 500 "$resp" -H "$json" -H 'X-Mock-Scenario: server-error' -d '{"model":"m","input":"hi"}'
+status 'responses server error (prompt)' 500 "$resp" -H "$json" -d '{"model":"m","input":"[mock:server-error]"}'
 
 # ---- mock-anthropic: messages (Claude Code)
 msgs="$an/v1/messages"

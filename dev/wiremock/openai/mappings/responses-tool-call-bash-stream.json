@@ -1,15 +1,18 @@
 {
-  "name": "chat-tool-call-stream",
+  "name": "responses-tool-call-bash-stream",
   "priority": 3,
   "request": {
     "method": "POST",
-    "urlPath": "/v1/chat/completions",
+    "urlPath": "/v1/responses",
     "bodyPatterns": [
       {
         "contains": "[mock:tool-call]"
       },
       {
         "matchesJsonPath": "$[?(@.stream == true)]"
+      },
+      {
+        "matchesJsonPath": "$.tools[?(@.name == 'bash')]"
       }
     ]
   },
@@ -19,6 +22,6 @@
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache"
     },
-    "bodyFileName": "chat-stream-tool-call.txt"
+    "bodyFileName": "responses-stream-bash-tool-call.txt"
   }
 }

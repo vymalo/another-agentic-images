@@ -1,15 +1,18 @@
 {
-  "name": "chat-title",
-  "priority": 2,
+  "name": "responses-tool-call-bash",
+  "priority": 3,
   "request": {
     "method": "POST",
-    "urlPath": "/v1/chat/completions",
+    "urlPath": "/v1/responses",
     "bodyPatterns": [
       {
-        "contains": "You are a title generator"
+        "contains": "[mock:tool-call]"
       },
       {
         "matchesJsonPath": "$[?(@.stream != true)]"
+      },
+      {
+        "matchesJsonPath": "$.tools[?(@.name == 'bash')]"
       }
     ]
   },
@@ -18,6 +21,6 @@
     "headers": {
       "Content-Type": "application/json"
     },
-    "bodyFileName": "chat-title.json"
+    "bodyFileName": "responses-bash-tool-call.json"
   }
 }

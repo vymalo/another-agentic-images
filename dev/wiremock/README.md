@@ -7,11 +7,11 @@ directory is a WireMock root: `mappings/` (request matching) and `__files/`
 
 | Mock | Compose service, host port | Endpoints | Client |
 |---|---|---|---|
-| `openai/` | `mock-openai`, `127.0.0.1:8081` | `POST /v1/chat/completions`, `POST /v1/responses`, `GET /v1/models` | OpenCode (chat completions), Codex (responses) |
+| `openai/` | `mock-openai`, `127.0.0.1:8081` | `POST /v1/responses`, `GET /v1/models` | OpenCode, Codex (both the Responses API) |
 | `anthropic/` | `mock-anthropic`, `127.0.0.1:8082` | `POST /v1/messages`, `POST /v1/messages/count_tokens`, `GET /v1/models`, `HEAD /api/hello` | Claude Code |
 
 Both answer streaming (`"stream": true`: `text/event-stream`, SSE framing as
-the real API, ends with `data: [DONE]` on chat completions and `message_stop`
+the real API, ends with `response.completed` on Responses and `message_stop`
 on Messages) and non-streaming requests.
 
 ## Scenario switches
@@ -23,13 +23,13 @@ with `curl`.
 | To get | Put this in the prompt (body) | Or send this header | Response |
 |---|---|---|---|
 | Plain text (default) | nothing | | `Hello from mock-openai. This is a canned answer.` (`mock-anthropic` for Messages) |
-| A tool call | `[mock:tool-call]` | | `bash` (chat completions), `exec_command` (responses), `Bash` (Messages): `printf 'hello from ...\n' > hello.txt` |
+| A tool call | `[mock:tool-call]` | | `bash` (responses, when the request lists a `bash` tool: OpenCode), `exec_command` (responses otherwise: Codex), `Bash` (Messages): `printf 'hello from ...\n' > hello.txt` |
 | After the tool ran | (automatic) | | `Done. I created hello.txt.`, whenever the request carries a tool result, so an agent loop ends |
 | Rate limit | `[mock:rate-limit]` | `X-Mock-Scenario: rate-limit` | 429 in the provider's error shape, with `Retry-After: 1` |
 | Server error | `[mock:server-error]` | `X-Mock-Scenario: server-error` | 500 in the provider's error shape |
 
 Precedence (WireMock `priority`, lower wins): the error switches, then "after
-the tool ran" and OpenCode's session-title request (chat completions only; the
+the tool ran" and OpenCode's session-title request (Responses only; the
 two never overlap), then the tool call, then the default text. Both the tool-call
 marker and the title request carry the user's prompt, which is why "after the
 tool ran" and the title rank above the tool call.
@@ -39,8 +39,8 @@ look like a hang. The compose environment caps Claude Code (`CLAUDE_CODE_MAX_RET
 use `curl` to see the raw error:
 
 ```sh
-curl -si localhost:8081/v1/chat/completions -H 'Content-Type: application/json' \
-  -H 'X-Mock-Scenario: rate-limit' -d '{"model":"mock-gpt","messages":[{"role":"user","content":"hi"}]}'
+curl -si localhost:8081/v1/responses -H 'Content-Type: application/json' \
+  -H 'X-Mock-Scenario: rate-limit' -d '{"model":"mock-gpt","input":"hi"}'
 ```
 
 ## Editing
@@ -63,4 +63,4 @@ Checked on 2026-09-29 by running the real CLIs of the pinned versions
 WireMock 3.13.2 jar: a text answer and a tool call that creates `hello.txt` for
 each, and the error switches through `curl`. Codex accepts only the Responses
 API (`wire_api = "chat"` is rejected at 0.158.0) and ignores `OPENAI_BASE_URL`.
-Not verified: the interactive TUIs, and Codex's own sandbox inside a container.
+Re-checked on 2026-11-29: OpenCode 1.19.6 with `npm: "@ai-sdk/openai"` sends only `POST /v1/responses` (text, tool call, title, streaming), against the same jar. Not verified: the interactive TUIs, and Codex's own sandbox inside a container.

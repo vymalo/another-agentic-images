@@ -225,7 +225,7 @@ docker compose down -v                                 # stop and drop the volum
 
 | Service | Profile | What |
 |---|---|---|
-| `mock-openai` | (default) | OpenAI-compatible: `POST /v1/chat/completions` (OpenCode), `POST /v1/responses` (Codex), `GET /v1/models`; on `127.0.0.1:8081` |
+| `mock-openai` | (default) | OpenAI Responses API: `POST /v1/responses` (OpenCode and Codex), `GET /v1/models`; on `127.0.0.1:8081` |
 | `mock-anthropic` | (default) | Anthropic Messages API: `POST /v1/messages`, `count_tokens`, `GET /v1/models` (Claude Code); on `127.0.0.1:8082` |
 | `workspace` | (default) | The published image, pinned to `1.100.0-bc97d51` by tag and digest; `sleep infinity`, volume `work` on `/work` |
 | `workspace-build` | `build` | The same image built from [`workspace/Dockerfile`](workspace/Dockerfile) with the repo root as context: `docker compose --profile build up -d --build workspace-build`. `GITHUB_TOKEN_FILE=<file>` supplies the optional `github_token` build secret |
@@ -237,7 +237,7 @@ Only the mocks: `docker compose up -d --wait mock-openai mock-anthropic`. Host p
 
 | CLI | How it reaches the mock | Notes |
 |---|---|---|
-| OpenCode | `OPENCODE_CONFIG_CONTENT`: a custom `@ai-sdk/openai-compatible` provider, `baseURL` `http://mock-openai:8080/v1` | `OPENCODE_DISABLE_MODELS_FETCH=true` keeps it off models.dev. Verified |
+| OpenCode | `OPENCODE_CONFIG_CONTENT`: a custom `@ai-sdk/openai` provider (it speaks the Responses API), `baseURL` `http://mock-openai:8080/v1` | `OPENCODE_DISABLE_MODELS_FETCH=true` keeps it off models.dev. Verified (1.19.6, 2026-11-29: every request is `POST /v1/responses`) |
 | Claude Code | `ANTHROPIC_BASE_URL=http://mock-anthropic:8080`, `ANTHROPIC_API_KEY` (dummy), `ANTHROPIC_MODEL=sonnet` | Verified in print mode (`claude -p`). The interactive TUI asks once to approve a custom API key (unverified) |
 | Codex | A `[model_providers.*]` entry with `wire_api = "responses"` in its `config.toml`; `dev/try-codex.sh` writes one | `OPENAI_BASE_URL` is ignored, and `wire_api = "chat"` is rejected (verified, 0.172.0) |
 
