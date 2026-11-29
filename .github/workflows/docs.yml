@@ -1,0 +1,31 @@
+name: Docs
+
+# The agent guide stays within its word budget, and the pages a pull request changes pass the prose check.
+# The checks are in tools/docs-check.sh; run it after you commit.
+
+on:
+  pull_request:
+    paths:
+      - '**.md'
+      - '.agents/skills/**'
+      - 'tools/docs-check.sh'
+      - '.github/workflows/docs.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # --diff reads the base branch
+      - name: Check the docs
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: sh tools/docs-check.sh "$BASE"
