@@ -38,6 +38,7 @@ on:
       - toolchains/**
       - .dockerignore
       - tools/check-pins.sh
+      - tools/pins-table.sh
       - tools/check-language-servers.sh
       - tools/lsp-probe.mjs
       - tools/lsp-fixtures/**
@@ -50,6 +51,7 @@ on:
       - toolchains/**
       - .dockerignore
       - tools/check-pins.sh
+      - tools/pins-table.sh
       - tools/check-language-servers.sh
       - tools/lsp-probe.mjs
       - tools/lsp-fixtures/**
