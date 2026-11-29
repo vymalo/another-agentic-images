@@ -47,14 +47,14 @@ CLIs against the mocks.
 - **One recipe.** `toolchains/install.sh` is the only place that installs toolchains, and both Dockerfiles run it. A
   tool change goes in the script **and** in both Dockerfiles' version `ARG`s and smoke tests. `tools/check-pins.sh`
   fails when the shared pins differ.
-- **The layout contract** in [`CLAUDE.md`](CLAUDE.md) holds for every change. In short: toolchains live under `/opt`,
+- **The layout contract** in [`docs/reference/layout-contract.md`](docs/reference/layout-contract.md) holds for every change. In short: toolchains live under `/opt`,
   never under `$HOME`; the parents of nested mount points are created as the runtime user; `PATH` is set in
   `/etc/profile.d` as well as `ENV`; each tool is configured in its own config file; self-updaters are off; package
   caches live under `/cache`. The `change-image` skill in `.agents/skills/` walks through a change.
 - **Pin by tag and digest.** A base image is pinned by tag *and* digest, a downloaded release by version and sha256. A
   new package path must be checked for anonymous pull before a deployment points at it.
 - **Mark facts** about third parties as *verified* (date and source) or *unverified*.
-- **Docs.** This repository has no ADRs: its rules are in `README.md` and `CLAUDE.md`. Update `README.md` in the same
+- **Docs.** This repository has no ADRs: its rules are in `README.md`, `CLAUDE.md` and [`docs/`](docs/README.md). Update `README.md` in the same
   pull request as a change to what an image contains, its tags, or the local testing setup.
 - **Mocks must match the real clients.** Check a mapping change with the real CLIs at the versions in the Dockerfiles,
   not only with `curl`.

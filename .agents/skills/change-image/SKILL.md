@@ -35,7 +35,7 @@ description: Add a tool to, or bump a pinned version in, an another-agentic-imag
 8. **PR:** follow the template; **wait for the PR's own `Build agent-canvas`
    and `Build workspace` runs to be green before merging**.
 9. **After merge:** the `main` run publishes `1.24.0-<sha7>`. If the package
-   path is new, check anonymous pull (CLAUDE.md → *Release flow*).
+   path is new, check anonymous pull (docs/how-to/check-anonymous-pull.md).
 10. **Roll out:** PR to `WhyThatFunction/home-os` bumping
     `charts/apps/values.yaml` (Application `agent-canvas`, `image.tag`); if the
     tool keeps state, add its directories to the `persistence.mounts` list

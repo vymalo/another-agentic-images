@@ -23,7 +23,7 @@ Please reproduce against your own machine. Do not test against a deployment you 
 
 In scope: what this repository builds and how it builds it. Of particular interest: a secret left in an image layer, a
 download that is not pinned and verified, a file or directory that gives a process more access than the layout contract in
-[`CLAUDE.md`](CLAUDE.md) says, and a way the images run as root where they should not. A vulnerability in a tool we bake
+[`docs/reference/layout-contract.md`](docs/reference/layout-contract.md) says, and a way the images run as root where they should not. A vulnerability in a tool we bake
 in (Rust, Node, a coding-agent CLI, the obscura browser) or in a base image is best reported to that project; tell us
 too if our pin or our configuration makes it worse.
 
