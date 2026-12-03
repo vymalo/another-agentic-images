@@ -1,0 +1,12 @@
+# The host tools this repository's checks run (docs/how-to/check-a-change.md): `mise install` installs
+# them at these versions. The toolchains baked into the images are pinned in the Dockerfiles, not here.
+# CI installs the same versions from this file (jdx/mise-action in docs.yml, compose.yml and
+# workspace.yml), so a laptop and CI cannot disagree. tools/check-pins.sh fails on a pin that is not an
+# exact X.Y.Z. Docker with buildx and compose is a prerequisite that mise does not install.
+[tools]
+# tools/docs-check.sh (docs.yml) and tools/check-devcontainer.sh's npx (workspace.yml).
+node = "24.22.3"
+# tools/image-size.sh and tools/check-devcontainer.sh (workspace.yml).
+jq = "1.8.2"
+# `shellcheck dev/*.sh` (compose.yml) and the tools/ scripts (docs/how-to/check-a-change.md).
+shellcheck = "0.11.0"

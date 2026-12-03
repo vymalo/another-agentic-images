@@ -1,6 +1,7 @@
 #!/bin/sh
 # Fails when the pins shared by the images differ between their Dockerfiles, and
-# when README.md's pinned-tools table is not what tools/pins-table.sh generates.
+# when README.md's pinned-tools table is not what tools/pins-table.sh generates,
+# and when a mise.toml pin is not an exact version.
 # Both images run toolchains/install.sh and must provide the same tools, so
 # these ARGs must be equal in agent-canvas/Dockerfile and workspace/Dockerfile.
 # Run from the repo root (every image workflow does, before building).
@@ -30,5 +31,13 @@ if [ "$actual" != "$expected" ]; then
   status=1
 fi
 
-[ "$status" = 0 ] && echo "shared pins match, README's pinned-tools table is current"
+# mise.toml pins the host tools of the checks; CI installs them from it
+# (jdx/mise-action), so each must be an exact version, never "latest" or a range.
+loose="$(sed -n 's/^\([A-Za-z0-9:_./"-]*\) *= *"\([^"]*\)".*/\1 \2/p' mise.toml | grep -Ev ' [0-9]+\.[0-9]+\.[0-9]+$' || true)"
+if [ -n "$loose" ]; then
+  echo "mise.toml: not an exact X.Y.Z version: ${loose}" >&2
+  status=1
+fi
+
+[ "$status" = 0 ] && echo "shared pins match, README's pinned-tools table is current, mise.toml pins are exact"
 exit "$status"
