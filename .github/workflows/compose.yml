@@ -15,12 +15,14 @@ on:
       - compose.yaml
       - dev/**
       - .shellcheckrc
+      - mise.toml
       - .github/workflows/compose.yml
   pull_request:
     paths:
       - compose.yaml
       - dev/**
       - .shellcheckrc
+      - mise.toml
       - .github/workflows/compose.yml
   workflow_dispatch:
 
@@ -39,6 +41,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Install the host tools mise.toml pins (shellcheck)
+        uses: jdx/mise-action@v5
+        with:
+          install_args: shellcheck
 
       - name: Lint the dev scripts
         run: shellcheck dev/*.sh

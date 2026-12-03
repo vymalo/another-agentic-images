@@ -44,6 +44,7 @@ on:
       - tools/lsp-fixtures/**
       - tools/check-devcontainer.sh
       - tools/image-size.sh
+      - mise.toml
       - .github/workflows/workspace.yml
   pull_request:
     paths:
@@ -57,6 +58,7 @@ on:
       - tools/lsp-fixtures/**
       - tools/check-devcontainer.sh
       - tools/image-size.sh
+      - mise.toml
       - .github/workflows/workspace.yml
   workflow_dispatch:
 
@@ -85,6 +87,11 @@ jobs:
 
       - name: Check shared pins match agent-canvas
         run: sh tools/check-pins.sh
+
+      - name: Install the host tools mise.toml pins (node jq)
+        uses: jdx/mise-action@v5
+        with:
+          install_args: node jq
 
       - name: Free up disk space
         run: |
