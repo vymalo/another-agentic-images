@@ -40,3 +40,7 @@
 **Bumping:** edit the `ARG`s at the top of [`agent-canvas/Dockerfile`](../agent-canvas/Dockerfile) (and the same shared pins in `workspace/Dockerfile`). The upstream base is pinned by tag *and* digest. Merging to `main` publishes.
 
 Consumed by `WhyThatFunction/home-os` (`charts/apps/values.yaml`, Application `agent-canvas`).
+
+## Related
+
+- arc42: [building block view](architecture/05-building-block-view.md) · [glossary](architecture/12-glossary.md)

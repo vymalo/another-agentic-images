@@ -1,4 +1,6 @@
-# Test locally with the mocks
+# Local testing: working detail (agent page)
+
+For people: [local-testing.md](local-testing.md)
 
 `compose.yaml` (repo root) runs the images beside WireMock mocks of the model
 providers, so the baked CLIs work offline: `mock-openai` (the Responses API,

@@ -18,3 +18,7 @@
 - `latest`: moving. There is no moving `<rust toolchain>` tag, because a Flutter or CLI bump would move it silently.
 
 **Bumping:** edit the `ARG`s at the top of [`workspace/Dockerfile`](../workspace/Dockerfile), and the same pins in `agent-canvas/Dockerfile`. New tools go in `toolchains/install.sh` and in both smoke tests. Merging to `main` publishes.
+
+## Related
+
+- arc42: [building block view](architecture/05-building-block-view.md) · [glossary](architecture/12-glossary.md)

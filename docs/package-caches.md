@@ -27,3 +27,7 @@ volumes:
 - **Different filesystem, different behaviour.** pnpm copies packages instead of hard-linking them when `/cache` is on another filesystem than the project (`/work`). Cargo skips file locking on an NFS mount, so concurrent cargo processes there are not serialised by the package-cache lock (*verified 2026-10-11*, pnpm docs and cargo's `src/cargo/util/flock.rs`).
 - **Not moved:** Dart's `PUB_CACHE` (`~/.pub-cache`: `dart pub global activate` puts executables in its `bin/`, and pub's concurrency handling for git sources is not documented), corepack's cache, pnpm's metadata cache (`~/.cache/pnpm`) and sccache (an S3 backend is planned).
 - **The pnpm settings are in the home.** A volume mounted over `~/.config/pnpm` hides them and pnpm falls back to its default store.
+
+## Related
+
+- arc42: [building block view](architecture/05-building-block-view.md) · [glossary](architecture/12-glossary.md)

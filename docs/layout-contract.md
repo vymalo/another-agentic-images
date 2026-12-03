@@ -32,3 +32,7 @@
    user, and the build cache stays private (it is not a package cache).
 
 Skill: `change-image` (`.agents/skills/change-image/SKILL.md`).
+
+## Related
+
+- arc42: [building block view](architecture/05-building-block-view.md) · [glossary](architecture/12-glossary.md)

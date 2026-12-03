@@ -25,3 +25,7 @@ npx --yes @devcontainers/cli@0.89.0 exec --workspace-folder . bash -lc 'whoami; 
 - **Who uses it.** The adam-rs coder (`vymalo/another-adam-rs`) takes it as its base image and, on Kubernetes, as the default image of a run pod. A repository can also name it as the `image` of its own `devcontainer.json`, and the coder then runs a run's commands in a run pod of that image (adam-rs ADR 0052; no container engine runs at run time). `/work/workspaces` is the parent of the coder's per-run workspace folders.
 
 `tools/check-devcontainer.sh <image>` proves the above against a built image: the CLI merges the label, `up` succeeds, and in a login shell `whoami` is `agent`, `rustc`, `cargo`, `node`, `git` and `opencode` run, `/work/workspaces` and `/workspaces` belong to uid 10001, and a file made in the mounted folder belongs to the host user. `workspace.yml` runs it after every build (needs `docker`, `node`, `jq`; with the setup-buildx builder, `BUILDX_BUILDER=default`, see the script).
+
+## Related
+
+- arc42: [building block view](architecture/05-building-block-view.md) · [glossary](architecture/12-glossary.md)
