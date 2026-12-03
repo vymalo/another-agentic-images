@@ -1,0 +1,20 @@
+## `workspace`
+
+`ghcr.io/vymalo/another-agentic-images/workspace`: the toolchains of `agent-canvas` on a bare `debian:trixie-slim` (pinned by tag and digest), without OpenHands Agent Canvas. It is the runtime image for the adam-rs coder agent, and it is much smaller.
+
+| Ecosystem | Baked in |
+|---|---|
+| Rust, Flutter/Dart, coding agents, language servers, browser, native deps | Exactly the `agent-canvas` set above (the Rust, Flutter, CLI, language server and obscura pins must match, and CI checks it) |
+| Node | Node `26.13.1` from nodejs.org (pinned by version and sha256, in `/usr/local`) + corepack shims; npm cache and pnpm store in `/cache` ([below](#package-caches)) |
+| Base | git, openssh-client, ca-certificates, gcc/g++/make, libssl-dev, tini |
+
+- User `agent` (uid/gid 10001), home `/home/agent`; `/work` is owned by it, for mirrors and worktrees. `/work/workspaces` and `/workspaces` exist too, also owned by it: they are the parents of mount targets (see [Use it as a dev container](#use-it-as-a-dev-container)), and a container runtime would otherwise create them as root.
+- `ENTRYPOINT ["tini", "--"]` and no default process: the coder image adds its binary.
+- Not included: the ACP adapters (`claude-agent-acp`, `codex-acp`), which `agent-canvas` gets from upstream, and a Python interpreter (`pyright` runs on Node).
+- Same layout contract as `agent-canvas`, with `/home/agent` in place of `/home/openhands`, except that the package caches live in `/cache` ([below](#package-caches)).
+
+**Tags:**
+- `<rust toolchain>-<sha7>`, e.g. `1.100.0-<sha7>`: immutable. Pin this in deployments.
+- `latest`: moving. There is no moving `<rust toolchain>` tag, because a Flutter or CLI bump would move it silently.
+
+**Bumping:** edit the `ARG`s at the top of [`workspace/Dockerfile`](workspace/Dockerfile), and the same pins in `agent-canvas/Dockerfile`. New tools go in `toolchains/install.sh` and in both smoke tests. Merging to `main` publishes.
