@@ -70,4 +70,4 @@ Every tool the images bake in and the `ARG` that pins it, generated from the Doc
 
 ## Contributing · Security · License
 
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License (MIT)](LICENSE) · [Roadmap, in another-agentic-system](https://github.com/vymalo/another-agentic-system/blob/main/ROADMAP.md)
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License (MIT)](LICENSE) · [Roadmap](ROADMAP.md)

@@ -35,7 +35,7 @@ ordinary issue or pull request.
 - The shared package cache at `/cache` is **one trust domain**: every run that mounts it trusts everything on it.
   It is described in [`docs/package-caches.md`](docs/package-caches.md). The effect on isolation between people is
   [adam ADR 0041, "Known limits, not built"](https://github.com/vymalo/another-adam-rs/blob/main/docs/decisions/0041-a-run-pod-sees-only-its-own-run.md#known-limits-not-built).
-- The hardening work on the [product roadmap](https://github.com/vymalo/another-agentic-system/blob/main/ROADMAP.md):
+- The hardening work on the [roadmap](ROADMAP.md):
   the tickets labelled `security`.
 
 ## Supported versions

@@ -1,10 +1,9 @@
 # Contributing to another-agentic-images
 
 Thank you for helping. This repository builds the **container images** of the another-agentic family, with the
-toolchains baked in: `workspace` (the runtime of the coder agent, and a dev container base) and `agent-canvas`
-(OpenHands Agent Canvas plus the same toolchains). It is one of four repositories. The product roadmap, with every open
-piece of work as a GitHub issue, is in
-[`ROADMAP.md` of another-agentic-system](https://github.com/vymalo/another-agentic-system/blob/main/ROADMAP.md).
+toolchains baked in. They are `workspace` (the runtime of the coder agent, and a dev container base) and `agent-canvas`
+(OpenHands Agent Canvas plus the same toolchains). It is one of four repositories. This repository's roadmap, with
+every open piece of work as a GitHub issue, is [`ROADMAP.md`](ROADMAP.md).
 The work that belongs here today is
 [Move GitHub Actions off Node 20](https://github.com/vymalo/another-agentic-images/issues/13), a `good first issue`.
 
