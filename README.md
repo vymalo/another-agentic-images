@@ -24,7 +24,7 @@ Name the `workspace` image in a repository's `.devcontainer/devcontainer.json`, 
 { "name": "my-project", "image": "ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-<sha7>" }
 ```
 
-To build an image, run this from the repository root: `docker buildx build -f <image>/Dockerfile .`
+`agent-canvas` and `workspace` run the same install script, [`toolchains/install.sh`](toolchains/install.sh), so they provide identical base tools. `app-factory` layers App Factory tools on top of `workspace`. To build an image, run this from the repository root: `docker buildx build -f <image>/Dockerfile .`
 
 ## Pinned tools
 
