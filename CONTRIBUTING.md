@@ -34,7 +34,7 @@ sh tools/check-devcontainer.sh <image>                                          
 ```
 
 To build an image, run `docker buildx build -f workspace/Dockerfile -t workspace:dev .`. The **last `RUN` of each
-Dockerfile is the smoke test**, in a login shell as the runtime user, so a build that succeeds has run it. CI does the
+Dockerfile is the smoke test**. It runs in a login shell as the runtime user, so a build that succeeds has run it. CI does the
 same: [`workspace.yml`](.github/workflows/workspace.yml), [`agent-canvas.yml`](.github/workflows/agent-canvas.yml) and
 [`compose.yml`](.github/workflows/compose.yml). [Local testing](docs/local-testing.md) shows how to try the baked
 CLIs against the mocks.
