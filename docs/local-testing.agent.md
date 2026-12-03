@@ -1,4 +1,6 @@
-# Test locally with the mocks
+# Local testing: working detail (agent page)
+
+For people: [local-testing.md](local-testing.md)
 
 `compose.yaml` (repo root) runs the images beside WireMock mocks of the model
 providers, so the baked CLIs work offline: `mock-openai` (the Responses API,
@@ -10,7 +12,7 @@ Mappings live in `dev/wiremock/<mock>/`; scenario switches (`[mock:tool-call]`,
 `dev/probe-mocks.sh` curls every endpoint and scenario from the host.
 `dev/try-{opencode,claude,codex}.sh` run inside the container (mounted at
 `/dev-scripts`) and assert the agent created `hello.txt`; keep them POSIX sh and
-shellcheck-clean. README.md "Local testing" is the user-facing guide.
+shellcheck-clean. [local-testing.md](local-testing.md) is the user-facing guide.
 
 - **The layout contract applies to compose too.** Never mount a volume or file
   under the runtime user's `$HOME` unless the image pre-creates the directory

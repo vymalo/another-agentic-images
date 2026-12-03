@@ -27,3 +27,7 @@ pushed size. Both image builds use the **repo root** as context.
   `toolchains/` changes) — the smoke test is the only proof the tools work as
   the runtime user.
 - Deployments pin the immutable `<agent-canvas version>-<sha7>` tag.
+
+## Related
+
+- arc42: [building block view](architecture/05-building-block-view.md) · [glossary](architecture/12-glossary.md)

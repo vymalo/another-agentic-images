@@ -29,14 +29,14 @@ sh -n toolchains/install.sh && sh tools/check-pins.sh                           
 shellcheck tools/pins-table.sh tools/check-pins.sh                               # clean
 shellcheck tools/check-devcontainer.sh                                            # clean
 docker compose --profile '*' config -q && shellcheck dev/*.sh                     # compose.yaml valid for every profile; dev scripts clean
-docker compose up -d --wait mock-openai mock-anthropic                            # the mocks (README.md "Local testing")
+docker compose up -d --wait mock-openai mock-anthropic                            # the mocks (docs/local-testing.md)
 sh tools/check-devcontainer.sh <image>                                            # the devcontainer CLI can use a built workspace image
 ```
 
 To build an image, run `docker buildx build -f workspace/Dockerfile -t workspace:dev .`. The **last `RUN` of each
-Dockerfile is the smoke test**, in a login shell as the runtime user, so a build that succeeds has run it. CI does the
+Dockerfile is the smoke test**. It runs in a login shell as the runtime user, so a build that succeeds has run it. CI does the
 same: [`workspace.yml`](.github/workflows/workspace.yml), [`agent-canvas.yml`](.github/workflows/agent-canvas.yml) and
-[`compose.yml`](.github/workflows/compose.yml). "Local testing" in [`README.md`](README.md) shows how to try the baked
+[`compose.yml`](.github/workflows/compose.yml). [Local testing](docs/local-testing.md) shows how to try the baked
 CLIs against the mocks.
 
 ## Conventions

@@ -7,7 +7,7 @@
 Container images for the another-agentic family and for self-hosting OpenHands Agent Canvas, with toolchains baked in:
 `agent-canvas`, `workspace` and `app-factory`. Every tool change goes in `toolchains/install.sh` (run by `agent-canvas` and
 `workspace`) and in **both** Dockerfiles' pins and smoke tests. What each image holds, who consumes it and its
-checks: [docs/reference/images.md](docs/reference/images.md). All docs: [docs/README.md](docs/README.md).
+checks: [docs/images.md](docs/images.md). All docs: [docs/README.md](docs/README.md).
 
 ## How we work
 
@@ -22,7 +22,7 @@ Rules of this repository that override the skills:
 
 ## Layout contract — every change must keep these true
 
-The whole text is [docs/reference/layout-contract.md](docs/reference/layout-contract.md); do not loosen it. In short:
+The whole text is [docs/layout-contract.md](docs/layout-contract.md); do not loosen it. In short:
 
 1. Toolchains live under `/opt`, never under `$HOME`.
 2. Pre-create the parents of nested mount points as the runtime user.
@@ -34,12 +34,12 @@ The whole text is [docs/reference/layout-contract.md](docs/reference/layout-cont
 8. One recipe: `toolchains/install.sh`, in a single `RUN`.
 9. Package caches live under `/cache`.
 
-Skill: `change-image` (`.agents/skills/change-image/SKILL.md`). Other skills: [docs/reference/skills.md](docs/reference/skills.md).
+Skill: `change-image` (`.agents/skills/change-image/SKILL.md`). Other skills: [docs/skills.md](docs/skills.md).
 
 ## Release
 
 Don't merge before the PR's own image build is green. Deployments pin the immutable `<agent-canvas version>-<sha7>`
-tag. How it works: [docs/explanation/release-flow.md](docs/explanation/release-flow.md).
+tag. How it works: [docs/release-flow.md](docs/release-flow.md).
 
 ## Commands
 
@@ -49,8 +49,8 @@ docker buildx build --check --platform linux/amd64 -f workspace/Dockerfile .   #
 git config core.hooksPath .githooks                     # once per clone
 ```
 
-The full list, and local testing with the mocks: [docs/how-to/check-a-change.md](docs/how-to/check-a-change.md),
-[docs/how-to/test-locally.md](docs/how-to/test-locally.md).
+The full list, and local testing with the mocks: [docs/check-a-change.md](docs/check-a-change.md),
+[docs/local-testing.agent.md](docs/local-testing.agent.md).
 
 ## Commits
 

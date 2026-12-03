@@ -1,7 +1,7 @@
 # Local testing for the images in this repo: the baked coding-agent CLIs
 # (OpenCode, Claude Code, Codex) talk to WireMock stand-ins instead of real
 # model providers, so you can try an image, or an "agent edits a repo" loop,
-# with no API key, no network and no cost. See README.md "Local testing".
+# with no API key, no network and no cost. See docs/local-testing.md.
 #
 #   docker compose up -d                       # mocks + the pinned workspace image
 #   docker compose exec workspace bash -l      # a login shell, as uid 10001
@@ -13,7 +13,7 @@
 #   agent-canvas  agent-canvas (heavy): OpenHands Agent Canvas, pinned, port 8000
 #
 # The mocks: dev/wiremock/<name>/{mappings,__files}. Scenario switches (an
-# error, a tool call) are documented in README.md and dev/wiremock/README.md.
+# error, a tool call) are documented in docs/local-testing.md and dev/wiremock/README.md.
 #
 # Layout contract (CLAUDE.md): nothing here mounts anything under a runtime
 # user's $HOME. A mount target's missing parents are created as root and a
@@ -45,7 +45,7 @@ x-mock-env: &mock-env
   CLAUDE_CODE_MAX_RETRIES: "2"
   # Codex ignores OPENAI_BASE_URL (verified, 0.158.0): it needs a
   # [model_providers.*] entry in its config.toml. dev/try-codex.sh writes one
-  # from these two variables; for hand use see README.md "Local testing".
+  # from these two variables; for hand use see docs/local-testing.md.
   OPENAI_API_KEY: sk-mock-not-a-real-key
   MOCK_OPENAI_URL: http://mock-openai:8080/v1
 

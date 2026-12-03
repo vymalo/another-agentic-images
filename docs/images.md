@@ -52,3 +52,9 @@ and Android SDK `cmdline-tools` + `platform-tools` + `platforms;android-36` +
 and zero Kubernetes/Helm/CNPG tools. Its workflow runs `check-devcontainer.sh`,
 `check-language-servers.sh`, a login-shell smoke test, and a dedicated Dart LSP
 probe (`dart language-server --protocol=lsp`) against `app-factory/lsp-fixture/`.
+
+> Renamed from `vymalo/openhand-images` on 2026-09-28. Images now publish to `ghcr.io/vymalo/another-agentic-images/...`; the old `ghcr.io/vymalo/openhand-images/agent-canvas` package keeps its existing tags but receives no new ones.
+
+## Related
+
+- arc42: [building block view](architecture/05-building-block-view.md) · [glossary](architecture/12-glossary.md)
