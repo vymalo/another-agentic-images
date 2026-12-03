@@ -1,7 +1,7 @@
 #!/bin/sh
 # Fails when the pins shared by the images differ between their Dockerfiles, and
 # when README.md's pinned-tools table is not what tools/pins-table.sh generates,
-# and when a mise.toml pin is not an exact version.
+# and when a mise.toml pin is not an exact version or its flutter differs from the images'.
 # Both images run toolchains/install.sh and must provide the same tools, so
 # these ARGs must be equal in agent-canvas/Dockerfile and workspace/Dockerfile.
 # Run from the repo root (every image workflow does, before building).
@@ -39,5 +39,13 @@ if [ -n "$loose" ]; then
   status=1
 fi
 
-[ "$status" = 0 ] && echo "shared pins match, README's pinned-tools table is current, mise.toml pins are exact"
+# mise.toml's Flutter is the one the images bake in, so a laptop and an image run the same Dart.
+mise_flutter="$(sed -n 's/^flutter *= *"\([^"]*\)".*/\1/p' mise.toml)"
+image_flutter="$(sed -n 's/^ARG FLUTTER_VERSION=//p' "$a")"
+if [ "$mise_flutter" != "$image_flutter" ]; then
+  echo "mise.toml: flutter is '${mise_flutter}', ${a} FLUTTER_VERSION is '${image_flutter}'" >&2
+  status=1
+fi
+
+[ "$status" = 0 ] && echo "shared pins match, README's pinned-tools table is current, mise.toml pins are exact and flutter matches the images"
 exit "$status"

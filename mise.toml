@@ -3,6 +3,9 @@
 # CI installs the same versions from this file (jdx/mise-action in docs.yml, compose.yml and
 # workspace.yml), so a laptop and CI cannot disagree. tools/check-pins.sh fails on a pin that is not an
 # exact X.Y.Z. Docker with buildx and compose is a prerequisite that mise does not install.
+# Flutter is the one tool here that no check runs: it is the version the images bake in, installed for
+# working on the Dart fixture (app-factory/lsp-fixture). CI never installs it from this file (the
+# workflows name their tools in `install_args`).
 [tools]
 # tools/docs-check.sh (docs.yml) and tools/check-devcontainer.sh's npx (workspace.yml).
 node = "24.22.3"
@@ -10,3 +13,6 @@ node = "24.22.3"
 jq = "1.8.2"
 # `shellcheck dev/*.sh` (compose.yml) and the tools/ scripts (docs/how-to/check-a-change.md).
 shellcheck = "0.11.0"
+# The Flutter SDK (bundles Dart) the images bake in: FLUTTER_VERSION in agent-canvas/Dockerfile and
+# workspace/Dockerfile. tools/check-pins.sh fails when this differs.
+flutter = "3.50.1"
