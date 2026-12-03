@@ -2,13 +2,29 @@
 
 Container images for the another-agentic family (another-agentic-platform, another-agentic-system) and for self-hosting [OpenHands](https://github.com/OpenHands/OpenHands) Agent Canvas, with the toolchains already in them.
 
-| Image | What | Base | Tags | Consumed by |
-|---|---|---|---|---|
-| [`agent-canvas`](#agent-canvas) | OpenHands Agent Canvas plus the toolchains | upstream `ghcr.io/openhands/agent-canvas` | `<agent-canvas version>-<sha7>` (immutable); `<version>` and `latest` (moving) | `WhyThatFunction/home-os` (Application `agent-canvas`) |
-| [`workspace`](#workspace) | The same toolchains, no Agent Canvas: the runtime for coder agents, and a [dev container](#use-it-as-a-dev-container) base | `debian:trixie-slim` | `<rust toolchain>-<sha7>` (immutable); `latest` (moving) | the adam-rs coder and its run pods; any repository's `devcontainer.json` |
-| [`app-factory`](#app-factory) | `workspace` extended with App Factory tooling (`fsp`, `cratestack`, `sqlx`, `flutter_rust_bridge_codegen`, `cargo-ndk`, OpenJDK 21, Android SDK + NDK) | `ghcr.io/vymalo/another-agentic-images/workspace` | `<rust toolchain>-<sha7>` (immutable); `latest` (moving) | the App Factory coder agents (`another-agentic-system` `compose.factory.yaml`) |
+| Image | What |
+|---|---|
+| [`agent-canvas`](docs/agent-canvas.md) | OpenHands Agent Canvas plus the toolchains |
+| [`workspace`](docs/workspace.md) | The same toolchains, no Agent Canvas: the runtime for coder agents, and a [dev container](docs/dev-container.md) base |
+| [`app-factory`](docs/app-factory.md) | `workspace` extended with App Factory tooling (`fsp`, `cratestack`, `sqlx`, `flutter_rust_bridge_codegen`, `cargo-ndk`, OpenJDK 21, Android SDK + NDK) |
 
-`agent-canvas` and `workspace` run the same install script, [`toolchains/install.sh`](toolchains/install.sh), so they provide identical base tools. `app-factory` layers App Factory tools on top of `workspace`. Build from the repo root: `docker buildx build -f <image>/Dockerfile .`
+## Install
+
+Pull an image by its immutable tag. Each image page lists its tags.
+
+```sh
+docker pull ghcr.io/vymalo/another-agentic-images/workspace:<rust toolchain>-<sha7>
+```
+
+## Use it
+
+Name the `workspace` image in a repository's `.devcontainer/devcontainer.json`, as [Use it as a dev container](docs/dev-container.md) shows:
+
+```jsonc
+{ "name": "my-project", "image": "ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-<sha7>" }
+```
+
+To build an image, run this from the repository root: `docker buildx build -f <image>/Dockerfile .`
 
 ## Pinned tools
 
@@ -42,10 +58,16 @@ Every tool the images bake in and the `ARG` that pins it, generated from the Doc
 | Android NDK | `ANDROID_NDK_VERSION` | — | — | 28.2.13676358 |
 <!-- pins:end -->
 
-## Roadmap and contributing
+## How it works
 
-- **Roadmap:** the product roadmap to launch, with every open piece of work as an issue, is
-  [`ROADMAP.md` in another-agentic-system](https://github.com/vymalo/another-agentic-system/blob/main/ROADMAP.md).
-- **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- **Security:** report a vulnerability privately, as [`SECURITY.md`](SECURITY.md) says.
-- **Licence:** [MIT](LICENSE).
+- [Architecture](docs/architecture/README.md)
+- [How the images are built](docs/images.md): one install script, the shared pins and their checks.
+- [The layout contract](docs/layout-contract.md): where tools, caches and mount points live.
+- [Package caches](docs/package-caches.md): one shared `/cache` volume for cargo, Go, npm and pnpm.
+- [Local testing](docs/local-testing.md): the images beside mocks of the model providers.
+- [How an image is released](docs/release-flow.md): tags, and what a merge to `main` publishes.
+- All pages: [docs/README.md](docs/README.md).
+
+## Contributing · Security · License
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License (MIT)](LICENSE) · [Roadmap, in another-agentic-system](https://github.com/vymalo/another-agentic-system/blob/main/ROADMAP.md)
