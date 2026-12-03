@@ -1,6 +1,6 @@
-## Local testing
+# Local testing
 
-[`compose.yaml`](compose.yaml) runs the images next to WireMock stand-ins for the model providers, so the baked CLIs (OpenCode, Claude Code, Codex) work with no API key, no network and no cost. It is for trying an image or a change, and for the "agent edits a repo" loop; it does not replace the image builds.
+[`compose.yaml`](../compose.yaml) runs the images next to WireMock stand-ins for the model providers, so the baked CLIs (OpenCode, Claude Code, Codex) work with no API key, no network and no cost. It is for trying an image or a change, and for the "agent edits a repo" loop; it does not replace the image builds.
 
 ```sh
 docker compose up -d                                   # mocks + the pinned workspace image
@@ -15,7 +15,7 @@ docker compose down -v                                 # stop and drop the volum
 | `mock-openai` | (default) | OpenAI Responses API: `POST /v1/responses` (OpenCode and Codex), `GET /v1/models`; on `127.0.0.1:8081` |
 | `mock-anthropic` | (default) | Anthropic Messages API: `POST /v1/messages`, `count_tokens`, `GET /v1/models` (Claude Code); on `127.0.0.1:8082` |
 | `workspace` | (default) | The published image, pinned to `1.100.0-bc97d51` by tag and digest; `sleep infinity`, volume `work` on `/work` |
-| `workspace-build` | `build` | The same image built from [`workspace/Dockerfile`](workspace/Dockerfile) with the repo root as context: `docker compose --profile build up -d --build workspace-build`. `GITHUB_TOKEN_FILE=<file>` supplies the optional `github_token` build secret |
+| `workspace-build` | `build` | The same image built from [`workspace/Dockerfile`](../workspace/Dockerfile) with the repo root as context: `docker compose --profile build up -d --build workspace-build`. `GITHUB_TOKEN_FILE=<file>` supplies the optional `github_token` build secret |
 | `agent-canvas` | `agent-canvas` | The published image (multi-GB), pinned by tag and digest: UI at <http://localhost:8000/canvas> |
 
 Only the mocks: `docker compose up -d --wait mock-openai mock-anthropic`. Host ports come from `MOCK_OPENAI_PORT`, `MOCK_ANTHROPIC_PORT` and `AGENT_CANVAS_PORT`; all bind to `127.0.0.1`.
@@ -40,6 +40,6 @@ env_key = "OPENAI_API_KEY"
 wire_api = "responses"
 ```
 
-**Scenarios.** The mocks answer plain text by default. A prompt containing `[mock:tool-call]` gets a tool call that writes `hello.txt` (then the final text once the tool result comes back), which is what the `dev/try-*.sh` scripts use. `[mock:rate-limit]` and `[mock:server-error]` (or the header `X-Mock-Scenario: rate-limit|server-error`) return the provider's 429 and 500 error bodies. Streaming and non-streaming requests are both served. Details, precedence and what was verified against the real CLIs: [`dev/wiremock/README.md`](dev/wiremock/README.md).
+**Scenarios.** The mocks answer plain text by default. A prompt containing `[mock:tool-call]` gets a tool call that writes `hello.txt` (then the final text once the tool result comes back), which is what the `dev/try-*.sh` scripts use. `[mock:rate-limit]` and `[mock:server-error]` (or the header `X-Mock-Scenario: rate-limit|server-error`) return the provider's 429 and 500 error bodies. Streaming and non-streaming requests are both served. Details, precedence and what was verified against the real CLIs: [`dev/wiremock/README.md`](../dev/wiremock/README.md).
 
 `.github/workflows/compose.yml` runs `docker compose config`, starts the mocks, curls them and runs the three `try-*.sh` scripts in the pinned workspace image, whenever `compose.yaml` or `dev/` change. To try newer tools, bump the pinned `workspace` / `agent-canvas` tag and digest in `compose.yaml` (both tags are immutable).

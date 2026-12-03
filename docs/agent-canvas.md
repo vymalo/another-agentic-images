@@ -1,4 +1,4 @@
-## `agent-canvas`
+# The `agent-canvas` image
 
 `ghcr.io/vymalo/another-agentic-images/agent-canvas`: upstream `ghcr.io/openhands/agent-canvas` with these added:
 
@@ -37,6 +37,6 @@
 - `<agent-canvas version>-<sha7>`: immutable. Pin this in deployments.
 - `<agent-canvas version>` and `latest`: moving.
 
-**Bumping:** edit the `ARG`s at the top of [`agent-canvas/Dockerfile`](agent-canvas/Dockerfile) (and the same shared pins in `workspace/Dockerfile`). The upstream base is pinned by tag *and* digest. Merging to `main` publishes.
+**Bumping:** edit the `ARG`s at the top of [`agent-canvas/Dockerfile`](../agent-canvas/Dockerfile) (and the same shared pins in `workspace/Dockerfile`). The upstream base is pinned by tag *and* digest. Merging to `main` publishes.
 
 Consumed by `WhyThatFunction/home-os` (`charts/apps/values.yaml`, Application `agent-canvas`).

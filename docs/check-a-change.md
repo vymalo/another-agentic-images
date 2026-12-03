@@ -13,6 +13,6 @@ sh tools/check-language-servers.sh <image>                                      
 shellcheck tools/check-language-servers.sh && node --check tools/lsp-probe.mjs    # clean
 sh tools/image-size.sh --layers <registry/name:tag | oci.tar>                     # compressed size (bytes on stdout) + per-layer table (stderr)
 docker compose --profile '*' config -q && shellcheck dev/*.sh                     # compose.yaml valid for every profile; dev scripts clean
-docker compose up -d --wait mock-openai mock-anthropic                            # the mocks (README.md "Local testing")
+docker compose up -d --wait mock-openai mock-anthropic                            # the mocks (docs/local-testing.md)
 git config core.hooksPath .githooks                                               # once per clone
 ```

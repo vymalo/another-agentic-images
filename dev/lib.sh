@@ -1,7 +1,7 @@
 #!/bin/sh
 # Shared helpers for the dev/try-*.sh scripts (sourced, POSIX sh). They run
 # INSIDE the workspace container (or agent-canvas) with the mocks wired by
-# compose.yaml; see README.md "Local testing".
+# compose.yaml; see docs/local-testing.md.
 
 # The prompt marker that makes a mock answer with a tool call (writing
 # hello.txt) instead of plain text. Documented in dev/wiremock/README.md.

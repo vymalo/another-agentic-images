@@ -1,6 +1,6 @@
-## `app-factory`
+# The `app-factory` image
 
-`ghcr.io/vymalo/another-agentic-images/app-factory`: extends [`workspace`](#workspace) (`ARG BASE_IMAGE`, pinned by tag and digest) with the CLI and Android SDK/NDK toolchains needed by the App Factory coder agents (`another-agentic-system` `compose.factory.yaml`).
+`ghcr.io/vymalo/another-agentic-images/app-factory`: extends [`workspace`](workspace.md) (`ARG BASE_IMAGE`, pinned by tag and digest) with the CLI and Android SDK/NDK toolchains needed by the App Factory coder agents (`another-agentic-system` `compose.factory.yaml`).
 
 | Tool | Version | Location | Notes |
 |---|---|---|---|
