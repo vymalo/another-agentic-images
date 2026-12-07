@@ -46,7 +46,7 @@ Every tool the images bake in and the `ARG` that pins it, generated from the Doc
 | TypeScript | `TYPESCRIPT_VERSION` | 6.0.3 | 6.0.3 | inherited |
 | typescript-language-server | `TYPESCRIPT_LANGUAGE_SERVER_VERSION` | 6.1.0 | 6.1.0 | inherited |
 | Pyright | `PYRIGHT_VERSION` | 1.1.414 | 1.1.414 | inherited |
-| Node | `NODE_VERSION` | — | 26.13.1 | inherited |
+| Node | `NODE_VERSION` | — | 26.14.0 | inherited |
 | fsp | `FSP_VERSION` | — | — | 0.26.0 |
 | cratestack | `CRATESTACK_VERSION` | — | — | 0.20.6 |
 | sqlx | `SQLX_CLI_VERSION` | — | — | 0.9.1 |

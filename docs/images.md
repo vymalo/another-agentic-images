@@ -17,7 +17,7 @@ Chromium) and four language servers (rust-analyzer, typescript-language-server
 with `typescript`, pyright on Node with no Python interpreter, and Go with gopls:
 `/opt/go`, `/opt/go-tools`, `GOTOOLCHAIN=local`; `TYPESCRIPT_VERSION` stays on
 6.x, as 7.x ships no `tsserver`). `workspace` is the same toolchains on a bare
-`debian:trixie-slim` (pinned by tag **and** digest) with Node 24, git, ssh and
+`debian:trixie-slim` (pinned by tag **and** digest) with Node 26, git, ssh and
 tini, no Agent Canvas, user `agent` (10001), `/work`, and no agent process. It is
 also a **dev container base** (containers.dev): a `devcontainer.metadata` label
 (`remoteUser`/`containerUser` `agent`, `updateRemoteUserUID`), and the mount-point

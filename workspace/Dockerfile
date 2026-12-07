@@ -43,8 +43,8 @@ ARG CODEX_VERSION=0.172.0
 ARG OPENCODE_VERSION=1.19.6
 # obscura, a headless browser CLI with its own renderer (screenshots without
 # Chromium or Playwright), and the sha256 of its obscura-x86_64-linux.tar.gz.
+# Verified 2026-12-07: https://nodejs.org/dist/v26.14.0/SHASUMS256.txt
 # Verified 2026-11-26: latest tag v0.2.7 (2026-11-26),
-# https://github.com/h4ckf0r0day/obscura/releases/tag/v0.2.7; the release has
 # no checksum file, so the digest is of the downloaded asset (two downloads
 # hashed the same).
 ARG OBSCURA_VERSION=0.2.7
@@ -64,11 +64,11 @@ ARG GOPLS_VERSION=v0.24.0
 ARG TYPESCRIPT_VERSION=6.0.3
 ARG TYPESCRIPT_LANGUAGE_SERVER_VERSION=6.1.0
 ARG PYRIGHT_VERSION=1.1.414
-# Node 24 (LTS "Krypton"), from nodejs.org, verified against its sha256.
-# Verified 2026-11-26: https://nodejs.org/dist/v26.13.1/SHASUMS256.txt
-# (node-v26.13.1-linux-x64.tar.xz); the downloaded tarball hashed the same.
-ARG NODE_VERSION=26.13.1
-ARG NODE_SHA256=5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864
+# Node 26 (LTS "Lithium"), from nodejs.org, verified against its sha256.
+# Verified 2026-12-07: https://nodejs.org/dist/v26.14.0/SHASUMS256.txt
+# (node-v26.14.0-linux-x64.tar.xz); the downloaded tarball hashed the same.
+ARG NODE_VERSION=26.14.0
+ARG NODE_SHA256=9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1
 # The runtime user created below; toolchains/install.sh creates that user's
 # state (Flutter cache, pnpm config, mount-point parents) as it.
 ARG TOOLCHAIN_USER=agent
