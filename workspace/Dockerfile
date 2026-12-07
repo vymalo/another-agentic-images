@@ -26,11 +26,12 @@
 # amd64 only (Flutter publishes no linux-arm64 SDK tarball).
 
 # debian:trixie-slim (glibc, same family as upstream agent-canvas), pinned by
-# tag and digest. Verified 2026-09-29: HEAD on Docker Hub's registry API
-# (registry-1.docker.io/v2/library/debian/manifests/trixie-slim, OCI index
-# accept header) returned this docker-content-digest.
+# tag and digest. Verified 2026-12-07: the multi-arch index digest of
+# library/debian:trixie-slim, which is Debian 13.8 (/etc/debian_version in the
+# image; pulled through mirror.gcr.io, which serves the same content-addressed
+# index as Docker Hub, whose anonymous pull limit was exhausted that day).
 ARG DEBIAN_TAG=trixie-slim
-ARG DEBIAN_DIGEST=sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+ARG DEBIAN_DIGEST=sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 FROM debian:${DEBIAN_TAG}@${DEBIAN_DIGEST}
 
 # Shared pins: keep equal to agent-canvas/Dockerfile (see tools/check-pins.sh).
@@ -102,7 +103,11 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # xz-utils: downloads and tarballs. gcc/g++/make/libc6-dev: rustc links with
 # cc and build.rs compiles C/C++. libssl-dev: openssl-sys. zip + file: Flutter.
 # git + openssh-client: the coder's mirrors and worktrees. tini: PID 1.
+# apt-get upgrade: the pinned base is a point release behind the security
+# archive between rebuilds (linux-libc-dev, apt, zlib, zstd, pcre2 carried fixable
+# HIGH findings on 2026-12-07), so take every fix the archive has now.
 RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl xz-utils zip file \
       gcc g++ make libc6-dev libssl-dev \
@@ -186,7 +191,11 @@ WORKDIR /work
 # The cargo lines install a crate with no dependencies, offline: CARGO_HOME and
 # CARGO_INSTALL_ROOT do not exist in the image, cargo must create them, and the
 # binary must land in the private root, not in the cache. The checks then remove
-# what they created (and npm's log directory), so /cache ships empty.
+# what they created (and npm's log directory), so /cache ships empty. The pnpm
+# checks make corepack download pnpm 10.33.0 and its default pnpm into
+# ~/.cache/node/corepack; the last step removes that cache, so the image ships
+# no pnpm release (each project's `packageManager` is fetched on first use, and
+# a deployment's /home/agent volume hid the cache anyway).
 RUN bash -lc 'set -e; \
       rustc --version; cargo --version; cargo clippy --version; rustfmt --version; \
       just --version; cargo nextest --version; cargo deny --version; sccache --version; \
@@ -215,7 +224,8 @@ RUN bash -lc 'set -e; \
       git --version; ssh -V; tini --version; cc --version; \
       test -w /work; \
       test -O /work/workspaces; test -O /workspaces; \
-      test "$(id -u)" = 10001'
+      test "$(id -u)" = 10001; \
+      rm -rf /home/agent/.cache/node/corepack'
 
 # PID 1 reaping and signal forwarding; no agent process. The coder image adds
 # its binary as CMD.
