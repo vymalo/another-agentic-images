@@ -43,8 +43,8 @@ ARG CODEX_VERSION=0.172.0
 ARG OPENCODE_VERSION=1.19.6
 # obscura, a headless browser CLI with its own renderer (screenshots without
 # Chromium or Playwright), and the sha256 of its obscura-x86_64-linux.tar.gz.
-# Verified 2026-12-07: https://nodejs.org/dist/v26.14.0/SHASUMS256.txt
 # Verified 2026-11-26: latest tag v0.2.7 (2026-11-26),
+# https://github.com/h4ckf0r0day/obscura/releases/tag/v0.2.7; the release has
 # no checksum file, so the digest is of the downloaded asset (two downloads
 # hashed the same).
 ARG OBSCURA_VERSION=0.2.7
