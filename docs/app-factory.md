@@ -13,7 +13,7 @@
 | OpenJDK | `21` (`openjdk-21-jdk-headless`) | `/usr/lib/jvm/java-21-openjdk-amd64` | `JAVA_HOME` set in `ENV` and `/etc/profile.d/20-app-factory.sh` |
 | Android SDK | `cmdline-tools;22.0`, `platform-tools`, `platforms;android-36`, `build-tools;36.1.0`, `ndk;28.2.13676358` | `/opt/android-sdk` | SHA256-verified `commandlinetools-linux-15859902_latest.zip`, pre-warmed `android-cli` in `ANDROID_USER_HOME=/opt/android-sdk/.android`, licenses pre-accepted, owned by `agent` (`10001:10001`), `ANDROID_HOME`, `ANDROID_SDK_ROOT` & `ANDROID_NDK_HOME` set. The NDK is the version Flutter `3.50.1`'s `flutter.ndkVersion` resolves to |
 
-- **Inherited from `workspace`:** `rust-analyzer`, Rust `1.100.0`, Flutter `3.50.1`, Dart SDK (`dart language-server --protocol=lsp`), Node `26.13.1`, Go `1.27.4` + `gopls`, TypeScript + Pyright LSPs, coding-agent CLIs, `obscura`, `agent` (`10001:10001`), `/cache` (`1777`), `devcontainer.metadata`, and `ENTRYPOINT ["tini", "--"]`.
+- **Inherited from `workspace`:** `rust-analyzer`, Rust `1.100.0`, Flutter `3.50.1`, Dart SDK (`dart language-server --protocol=lsp`), Node `26.14.0`, Go `1.27.4` + `gopls`, TypeScript + Pyright LSPs, coding-agent CLIs, `obscura`, `agent` (`10001:10001`), `/cache` (`1777`), `devcontainer.metadata`, and `ENTRYPOINT ["tini", "--"]`.
 - **Container-only:** contains zero Kubernetes/Helm/CNPG tools (`kubectl`, `helm`, `kustomize`, `cnpg`).
 - **Tags:** `<rust toolchain>-<sha7>` (immutable) and `latest` (moving), matching `workspace`.
 - **Building locally against an unpushed `workspace` build:** `docker buildx build -f app-factory/Dockerfile --build-arg BASE_IMAGE=another-agentic-images/workspace:local .`.

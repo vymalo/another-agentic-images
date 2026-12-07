@@ -5,7 +5,7 @@
 | Ecosystem | Baked in |
 |---|---|
 | Rust, Flutter/Dart, coding agents, language servers, browser, native deps | Exactly the `agent-canvas` set above (the Rust, Flutter, CLI, language server and obscura pins must match, and CI checks it) |
-| Node | Node `26.13.1` from nodejs.org (pinned by version and sha256, in `/usr/local`) + corepack shims; npm cache and pnpm store in `/cache` ([package caches](package-caches.md)) |
+| Node | Node `26.14.0` from nodejs.org (pinned by version and sha256, in `/usr/local`) + corepack shims; npm cache and pnpm store in `/cache` ([package caches](package-caches.md)) |
 | Base | git, openssh-client, ca-certificates, gcc/g++/make, libssl-dev, tini |
 
 - User `agent` (uid/gid 10001), home `/home/agent`; `/work` is owned by it, for mirrors and worktrees. `/work/workspaces` and `/workspaces` exist too, also owned by it: they are the parents of mount targets (see [Use it as a dev container](dev-container.md)), and a container runtime would otherwise create them as root.

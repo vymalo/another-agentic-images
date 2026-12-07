@@ -8,7 +8,7 @@
 # workflows name their tools in `install_args`).
 [tools]
 # tools/docs-check.sh (docs.yml) and tools/check-devcontainer.sh's npx (workspace.yml).
-node = "24.22.3"
+node = "26.14.0"
 # tools/image-size.sh and tools/check-devcontainer.sh (workspace.yml).
 jq = "1.8.2"
 # `shellcheck dev/*.sh` (compose.yml) and the tools/ scripts (docs/how-to/check-a-change.md).
