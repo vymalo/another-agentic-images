@@ -9,7 +9,7 @@
 | Base | git, openssh-client, ca-certificates, gcc/g++/make, libssl-dev, tini |
 
 - User `agent` (uid/gid 10001), home `/home/agent`; `/work` is owned by it, for mirrors and worktrees. `/work/workspaces` and `/workspaces` exist too, also owned by it: they are the parents of mount targets (see [Use it as a dev container](dev-container.md)), and a container runtime would otherwise create them as root.
-- The build runs `apt-get upgrade` on top of the digest-pinned base, so the image carries the security fixes the archive has on the build day. The smoke test downloads pnpm releases through corepack, then deletes `~/.cache/node/corepack`: the image ships no pnpm release, and corepack fetches a project's `packageManager` on first use.
+- The build runs `apt-get upgrade` on top of the digest-pinned base, so the image carries the security fixes the archive has on the build day. The smoke test fetches pnpm through corepack, then deletes `~/.cache/node/corepack`. So the image ships no pnpm release, and corepack fetches a project's `packageManager` on first use.
 - `ENTRYPOINT ["tini", "--"]` and no default process: the coder image adds its binary.
 - Not included: the ACP adapters (`claude-agent-acp`, `codex-acp`), which `agent-canvas` gets from upstream, and a Python interpreter (`pyright` runs on Node).
 - Same layout contract as `agent-canvas`, with `/home/agent` in place of `/home/openhands`, except that the package caches live in `/cache` ([package caches](package-caches.md)).
