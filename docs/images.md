@@ -11,19 +11,26 @@ on 2026-09-28.
 | `ghcr.io/vymalo/another-agentic-images/app-factory` | `app-factory/Dockerfile` | App Factory workspace containers (`another-agentic-system` `compose.factory.yaml`, App Factory coder / dev containers) |
 
 `agent-canvas` is upstream `ghcr.io/openhands/agent-canvas` (pinned by tag
-**and** digest) plus Rust, Flutter/Dart, corepack, sccache, the Claude Code,
-Codex and OpenCode CLIs, the obscura headless browser (screenshots without
-Chromium) and four language servers (rust-analyzer, typescript-language-server
-with `typescript`, pyright on Node with no Python interpreter, and Go with gopls:
-`/opt/go`, `/opt/go-tools`, `GOTOOLCHAIN=local`; `TYPESCRIPT_VERSION` stays on
-6.x, as 7.x ships no `tsserver`). `workspace` is the same toolchains on a bare
-`debian:trixie-slim` (pinned by tag **and** digest) with Node 26, git, ssh and
-tini, no Agent Canvas, user `agent` (10001), `/work`, and no agent process. It is
-also a **dev container base** (containers.dev): a `devcontainer.metadata` label
-(`remoteUser`/`containerUser` `agent`, `updateRemoteUserUID`), and the mount-point
-parents `/work/workspaces` and `/workspaces` owned by 10001. `workspaceFolder` is
-not an image-metadata property, so the image cannot set it. `tools/check-devcontainer.sh`
-(run by `workspace.yml` after the build) proves the devcontainer CLI can use the image.
+**and** digest). It adds Rust, Flutter/Dart, corepack, sccache, the Claude Code,
+Codex and OpenCode CLIs, and the obscura headless browser (screenshots without
+Chromium). It also adds four language servers:
+
+- rust-analyzer;
+- typescript-language-server with `typescript`. `TYPESCRIPT_VERSION` stays on
+  6.x, as 7.x ships no `tsserver`;
+- pyright on Node, with no Python interpreter;
+- Go with gopls (`/opt/go`, `/opt/go-tools`, `GOTOOLCHAIN=local`).
+
+`workspace` is the same toolchains on a bare `debian:trixie-slim` (pinned by
+tag **and** digest). It has Node 26, git, ssh and tini. It has no Agent Canvas
+and no agent process. Its user is `agent` (10001) and its directory is `/work`.
+
+`workspace` is also a **dev container base** (containers.dev). It carries a
+`devcontainer.metadata` label (`remoteUser`/`containerUser` `agent`,
+`updateRemoteUserUID`). User 10001 owns the mount-point parents
+`/work/workspaces` and `/workspaces`. `workspaceFolder` is not an image-metadata
+property, so the image cannot set it. `tools/check-devcontainer.sh` (run by
+`workspace.yml` after the build) proves the devcontainer CLI can use the image.
 
 **Both run one script, `toolchains/install.sh`** (bind-mounted by each
 Dockerfile, run once as root). The recipe lives there; each Dockerfile keeps its
