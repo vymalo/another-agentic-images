@@ -6,7 +6,7 @@ each keeps its date.
 
 The other repositories of the family keep their own roadmaps:
 [another-agentic-system](https://github.com/vymalo/another-agentic-system/blob/main/ROADMAP.md),
-[another-adam-rs](https://github.com/vymalo/another-adam-rs/blob/main/docs/reference/roadmap.md) and
+[another-adam-rs](https://github.com/vymalo/another-adam-rs/blob/main/ROADMAP.md) and
 [another-agentic-platform](https://github.com/vymalo/another-agentic-platform/blob/main/ROADMAP.md).
 The milestones and their epics are in another-agentic-system, which this page calls sys.
 
