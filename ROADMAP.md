@@ -37,7 +37,6 @@ or what has never run.
 | The obscura browser | In the smoke tests; a page rendered by it is not checked in CI | no card yet |
 | The shared `/cache` volume | Proven on the image; sharing it across pods is a deployment's own test | no card yet |
 | Local compose | Pins `workspace` and `agent-canvas` at `bc97d51`, older than `main` | no card yet |
-| GitHub Actions on Node 20 | Workflows still to move | [img#13](https://github.com/vymalo/another-agentic-images/issues/13) |
 
 | Needs more time | Why it is big | Card |
 |---|---|---|
@@ -56,9 +55,7 @@ repository. Its work is part of one track:
 
 ## Good first issues
 
-| Issue | Size | What it takes |
-|---|---|---|
-| [Move GitHub Actions off Node 20](https://github.com/vymalo/another-agentic-images/issues/13) | S | Update the `actions/*` majors |
+No good first issue is open in this repository today. Ask in the family's other roadmaps.
 
 ## How the work is organised
 
