@@ -63,7 +63,7 @@ Every tool the images bake in and the `ARG` that pins it, generated from the Doc
 - [Architecture](docs/architecture/README.md)
 - [How the images are built](docs/images.md): one install script, the shared pins and their checks.
 - [The layout contract](docs/layout-contract.md): where tools, caches and mount points live.
-- [Package caches](docs/package-caches.md): one shared `/cache` volume for cargo, Go, npm and pnpm.
+- [Package caches](docs/package-caches.md): one shared `/cache` volume for cargo, Go and pnpm.
 - [Local testing](docs/local-testing.md): the images beside mocks of the model providers.
 - [How an image is released](docs/release-flow.md): tags, and what a merge to `main` publishes.
 - All pages: [docs/README.md](docs/README.md).

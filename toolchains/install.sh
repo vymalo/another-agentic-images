@@ -48,6 +48,9 @@
 #   NODE_SHA256               when the base image already ships Node (agent-canvas).
 #                             NODE_SHA256 is the linux-x64 .tar.xz digest; required
 #                             with NODE_VERSION.
+#   REMOVE_NPM              set to 1 to delete npm and npx once every global package is
+#                             installed (workspace). The package managers stay: corepack
+#                             (pnpm, yarn) does not need npm. Unset: npm stays (agent-canvas).
 #   GITHUB_TOKEN_FILE       optional build secret that lifts the GitHub API rate
 #                           limit for cargo-binstall (default /run/secrets/github_token).
 #                           Read only inside the binstall step, never layered.
@@ -248,6 +251,19 @@ npm install -g --no-fund --no-audit \
   "pyright@${PYRIGHT_VERSION}"
 npm cache clean --force
 
+# ---- No npm in the final image (REMOVE_NPM=1) ----------------------------
+# Every `npm install -g` is done, so npm has no job left: remove it and its link
+# files, with the config and logs it wrote. Node, corepack and the installed
+# global tools stay. This must run in this same RUN, or the files would stay in a
+# lower layer. The smoke test asserts that npm and npx are gone.
+if [ "${REMOVE_NPM:-}" = 1 ]; then
+  rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+    /usr/local/etc/npmrc /root/.npm
+  hash -r  # dash remembers where it found npm; forget it before looking again
+  ! command -v npm >/dev/null 2>&1 || { echo "npm is still on the PATH" >&2; exit 1; }
+  ! command -v npx >/dev/null 2>&1 || { echo "npx is still on the PATH" >&2; exit 1; }
+fi
+
 # The agent runs as the runtime user (uid 10001) and may add toolchains or
 # components, or let Flutter update its cache at run time (lost on restart,
 # but it must not fail on permissions).
@@ -285,12 +301,15 @@ EOF
 #     would hand compiled objects from one run to every other.
 #   npm: `cache` in the global npmrc of Node's prefix (<prefix>/etc/npmrc),
 #     written by npm itself, which also creates etc/. Not an npm_config_* env var.
+#     Not written when REMOVE_NPM=1: there is no npm.
 #   pnpm: the store, below, in the same place as without a cache directory.
 # Mode 1777: a dev container that gives the runtime user the host's uid
 # (updateRemoteUserUID) must still create its cache directories here.
 if [ -n "$TOOLCHAIN_CACHE" ]; then
   install -d -m 1777 -o "$TOOLCHAIN_UID" -g "$TOOLCHAIN_GID" "$TOOLCHAIN_CACHE"
-  npm config set cache "${TOOLCHAIN_CACHE}/npm" --location=global
+  if [ "${REMOVE_NPM:-}" != 1 ]; then
+    npm config set cache "${TOOLCHAIN_CACHE}/npm" --location=global
+  fi
   cat >> /etc/profile.d/10-toolchains.sh <<EOF
 export CARGO_HOME=${TOOLCHAIN_CACHE}/cargo
 export CARGO_INSTALL_ROOT=${TOOLCHAIN_HOME}/.cargo

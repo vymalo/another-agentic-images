@@ -12,7 +12,7 @@
 #
 # Layout rules (CLAUDE.md): toolchains live under /opt (Node under /usr/local),
 # NEVER under $HOME, so a deployment can mount volumes over /home/agent without
-# hiding them. Package caches (cargo, npm, pnpm) live in /cache, where a
+# hiding them. Package caches (cargo, Go modules, pnpm) live in /cache, where a
 # deployment mounts one shared volume; `cargo install`ed tools stay private in
 # ~/.cargo. See "Package caches" below.
 #
@@ -77,6 +77,9 @@ ARG TOOLCHAIN_HOME=/home/agent
 # Where the package caches live (see "Package caches" below). agent-canvas does
 # not pass it and keeps its caches under the home.
 ARG TOOLCHAIN_CACHE=/cache
+# The image ships no npm or npx: toolchains/install.sh removes them after the
+# last global install. Node, corepack and pnpm stay.
+ARG REMOVE_NPM=1
 
 LABEL org.opencontainers.image.source="https://github.com/vymalo/another-agentic-images" \
       org.opencontainers.image.description="Lean workspace: Rust, Flutter/Dart and Node toolchains plus the Claude Code, Codex and OpenCode CLIs on Debian" \
@@ -140,12 +143,12 @@ RUN --mount=type=bind,source=toolchains,target=/toolchains \
     sh /toolchains/install.sh
 
 # ---- Package caches ----------------------------------------------------
-# The caches of cargo, npm and pnpm live in /cache, not in the home (lost when a
+# The caches of cargo, Go modules and pnpm live in /cache, not in the home (lost when a
 # run's environment is released). A deployment mounts one volume there, shared by
 # the owner's deployments: one trust domain, so whatever a run writes there every
 # run reads. With nothing mounted /cache is a plain directory owned by agent. A
 # mounted volume hides what the image put in /cache, so only the directory exists
-# (toolchains/install.sh creates it and points npm and pnpm at it, in their own
+# (toolchains/install.sh creates it and points pnpm at it, in its own
 # config files) and each tool creates its own subdirectory on first use.
 # These ENV lines follow the toolchains RUN on purpose: that RUN runs
 # cargo-binstall as root, which must install into /opt/cargo, not into
@@ -188,13 +191,13 @@ WORKDIR /work
 # same list as agent-canvas, minus the ACP adapters it gets from upstream, plus
 # the workspace-specific checks (git, ssh, tini, the linker, /work, /cache).
 # obscura takes a real screenshot of a page Node serves on 127.0.0.1 (no network).
-# The cargo lines install a crate with no dependencies, offline: CARGO_HOME and
-# CARGO_INSTALL_ROOT do not exist in the image, cargo must create them, and the
-# binary must land in the private root, not in the cache. The checks then remove
-# what they created (and npm's log directory), so /cache ships empty. The pnpm
-# checks make corepack download pnpm 10.33.0 and its default pnpm into
-# ~/.cache/node/corepack; the last step removes that cache, so the image ships
-# no pnpm release (each project's `packageManager` is fetched on first use, and
+# The npm lines assert that npm and npx are gone. The cargo lines install a
+# crate with no dependencies, offline: CARGO_HOME and CARGO_INSTALL_ROOT do not
+# exist in the image, cargo must create them, and the binary must land in the
+# private root, not in the cache. The checks then remove what they created, so
+# /cache ships empty. The pnpm checks make corepack download pnpm 10.33.0 and
+# its default pnpm into ~/.cache/node/corepack; the last step removes that
+# cache, so the image ships no pnpm release (each project's `packageManager` is fetched on first use, and
 # a deployment's /home/agent volume hid the cache anyway).
 RUN bash -lc 'set -e; \
       rustc --version; cargo --version; cargo clippy --version; rustfmt --version; \
@@ -212,14 +215,16 @@ RUN bash -lc 'set -e; \
       kill "$srv"; test -s /tmp/s.png; rm -f /tmp/s.png; \
       test "$(corepack pnpm@10.33.0 config get store-dir)" = /cache/pnpm-store; \
       test "$(pnpm config get store-dir)" = /cache/pnpm-store; \
-      test "$(npm config get cache)" = /cache/npm; \
+      test -z "$(command -v npm)"; test -z "$(command -v npx)"; \
+      test ! -e /usr/local/lib/node_modules/npm; test ! -e /usr/local/etc/npmrc; \
+      corepack --version; pnpm --version; \
       test -O /cache; test -w /cache; test -k /cache; \
       test "$CARGO_HOME" = /cache/cargo; test "$CARGO_INSTALL_ROOT" = /home/agent/.cargo; \
       env -i HOME=/home/agent /bin/bash -lc "test \"\$CARGO_HOME\" = /cache/cargo && test \"\$CARGO_INSTALL_ROOT\" = /home/agent/.cargo"; \
       s=$(mktemp -d); cargo new --quiet --vcs none --name cachesmoke "$s/p"; \
       cargo install --quiet --offline --path "$s/p"; \
       test -x "$CARGO_INSTALL_ROOT/bin/cachesmoke"; test -d "$CARGO_HOME"; test ! -e "$CARGO_HOME/bin"; \
-      rm -rf "$s" "$CARGO_HOME" "$CARGO_INSTALL_ROOT" /cache/npm; \
+      rm -rf "$s" "$CARGO_HOME" "$CARGO_INSTALL_ROOT"; test -z "$(ls -A /cache)"; \
       test -O /home/agent/.local/share; \
       git --version; ssh -V; tini --version; cc --version; \
       test -w /work; \
