@@ -36,7 +36,6 @@ or what has never run.
 | The three CLIs (Claude Code, Codex, OpenCode) | Run only against WireMock stand-ins; never against a real model | no card yet |
 | The obscura browser | In the smoke tests; a page rendered by it is not checked in CI | no card yet |
 | The shared `/cache` volume | Proven on the image; sharing it across pods is a deployment's own test | no card yet |
-| Local compose | Pins `workspace` and `agent-canvas` at `bc97d51`, older than `main` | no card yet |
 
 | Needs more time | Why it is big | Card |
 |---|---|---|

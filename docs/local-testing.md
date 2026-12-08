@@ -16,7 +16,7 @@ docker compose down -v                                 # stop and drop the volum
 |---|---|---|
 | `mock-openai` | (default) | OpenAI Responses API: `POST /v1/responses` (OpenCode and Codex), `GET /v1/models`; on `127.0.0.1:8081` |
 | `mock-anthropic` | (default) | Anthropic Messages API: `POST /v1/messages`, `count_tokens`, `GET /v1/models` (Claude Code); on `127.0.0.1:8082` |
-| `workspace` | (default) | The published image, pinned to `1.100.0-bc97d51` by tag and digest; `sleep infinity`, volume `work` on `/work` |
+| `workspace` | (default) | The published image, pinned to `1.100.0-ff349ed` by tag and digest; `sleep infinity`, volume `work` on `/work` |
 | `workspace-build` | `build` | The same image built from [`workspace/Dockerfile`](../workspace/Dockerfile) with the repo root as context: `docker compose --profile build up -d --build workspace-build`. `GITHUB_TOKEN_FILE=<file>` supplies the optional `github_token` build secret |
 | `agent-canvas` | `agent-canvas` | The published image (multi-GB), pinned by tag and digest: UI at <http://localhost:8000/canvas> |
 
