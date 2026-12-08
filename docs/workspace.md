@@ -19,6 +19,16 @@
 - `<rust toolchain>-<sha7>`, e.g. `1.100.0-<sha7>`: immutable. Pin this in deployments.
 - `latest`: moving. There is no moving `<rust toolchain>` tag, because a Flutter or CLI bump would move it silently.
 
+**Signature:** every push to `main` (and every `v*` tag) signs the pushed digest with cosign, keyless, in [`workspace.yml`](../.github/workflows/workspace.yml). The signature covers the digest, so each tag that points at it is signed. Verify before you pin:
+
+```sh
+cosign verify ghcr.io/vymalo/another-agentic-images/workspace:<tag> \
+  --certificate-identity "https://github.com/vymalo/another-agentic-images/.github/workflows/workspace.yml@refs/heads/main" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+The identity is the workflow file at the ref that built the image. For an image built from a `v*` tag, end it with `@refs/tags/<that tag>`. Renaming the workflow file breaks every verify. Pull requests build the image and never sign it.
+
 **Bumping:** edit the `ARG`s at the top of [`workspace/Dockerfile`](../workspace/Dockerfile), and the same pins in `agent-canvas/Dockerfile`. New tools go in `toolchains/install.sh` and in both smoke tests. Merging to `main` publishes.
 
 ## Related

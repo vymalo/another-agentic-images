@@ -16,6 +16,12 @@ name: Build workspace image
 #   - Publishes only from `main` and `v*` tags.
 #   - GITHUB_TOKEN reaches the build only as a BuildKit secret (cargo-binstall
 #     rate limit); it is never baked into a layer.
+#   - Signs the pushed digest with cosign, keyless: `id-token: write` lets the job
+#     ask GitHub for an OIDC token, which Fulcio certifies (the certificate binds
+#     the digest to this workflow file at the ref that built it, and Rekor logs
+#     it). Only a push signs; pull requests build and never sign. The signature
+#     covers the digest, so every tag of it is signed. Verify with the command in
+#     docs/workspace.md. The identity names this file: renaming it breaks every verify.
 #
 # Dev container check (tools/check-devcontainer.sh): the image must work as a
 # dev container base. The devcontainer CLI reads its devcontainer.metadata
@@ -65,6 +71,7 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write
 
 env:
   REGISTRY: ghcr.io
@@ -132,7 +139,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Install cosign
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+        uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
+
       - name: Build and push image
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -150,6 +162,18 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=registry,ref=${{ steps.meta.outputs.cache }}
           cache-to: ${{ (github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))) && format('type=registry,ref={0},mode=max', steps.meta.outputs.cache) || '' }}
+
+      # Keyless, on the pushed digest and not on a tag: a tag can move, the digest cannot.
+      # cosign reads the registry login that docker/login-action wrote.
+      - name: Sign the image
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -eu
+          case "$DIGEST" in sha256:*) ;; *) echo "::error::no digest from the build step"; exit 1 ;; esac
+          cosign sign --yes "${REGISTRY}/${IMAGE_NAME}@${DIGEST}"
+          echo "Signed \`${REGISTRY}/${IMAGE_NAME}@${DIGEST}\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Report image size
         run: |
