@@ -1,13 +1,12 @@
 # Package caches
 
-The caches of cargo, Go modules, npm and pnpm live in `/cache`, not in the home, which is lost when a run's environment is released. A deployment mounts one volume there (in Kubernetes a ReadWriteMany one) and the downloads survive. With nothing mounted `/cache` is a plain directory owned by `agent` and everything works as before, without sharing. `agent-canvas` is unchanged: its caches stay under its home.
+The caches of cargo, Go modules and pnpm live in `/cache`, not in the home, which is lost when a run's environment is released. A deployment mounts one volume there (in Kubernetes a ReadWriteMany one) and the downloads survive. With nothing mounted `/cache` is a plain directory owned by `agent` and everything works as before, without sharing. `agent-canvas` is unchanged: its caches stay under its home.
 
 | Tool | Setting | Value | Where it is set |
 |---|---|---|---|
 | cargo | `CARGO_HOME` | `/cache/cargo`: registry, git checkouts, the package-cache lock | `ENV` and `/etc/profile.d/10-toolchains.sh` |
 | `cargo install`, cargo-binstall | `CARGO_INSTALL_ROOT` | `/home/agent/.cargo`: private, first on `PATH` as before | same |
 | Go | `GOMODCACHE` | `/cache/go/mod`: downloaded modules. `GOPATH` stays `~/go` and the build cache `~/.cache/go-build`, private | `ENV` and `/etc/profile.d/10-toolchains.sh` |
-| npm | `cache` | `/cache/npm` | the global npmrc of Node's prefix, `/usr/local/etc/npmrc` |
 | pnpm | `store-dir`, `storeDir` | `/cache/pnpm-store` | `~/.config/pnpm/rc` (pnpm 10) and `config.yaml` (pnpm 12) |
 
 ```yaml

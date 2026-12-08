@@ -14,10 +14,10 @@
 4. **Configure each tool in its own config file,** not via `npm_config_*` env
    vars (npm reads them all and warns). Test the versions projects actually pin
    (pnpm 10 and 12 read different files).
-5. **Global npm installs keep their postinstall scripts** (Claude Code and
-   OpenCode select native binaries there) and **self-updaters are off**
+5. **Global npm installs keep their postinstall scripts.** Claude Code and
+   OpenCode select native binaries there. **Self-updaters are off**
    (`DISABLE_AUTOUPDATER`, `OPENCODE_DISABLE_AUTOUPDATE`); versions move only
-   through `ARG`s.
+   through `ARG`s. `workspace` deletes npm and npx after the last global install.
 6. **Don't reinstall what upstream ships** (the ACP adapters in `/acp-node`).
 7. **The last `RUN` is the smoke test**, in a login shell as uid 10001. Every
    added tool gets a line there, in each image's Dockerfile.

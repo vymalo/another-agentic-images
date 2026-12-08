@@ -8,7 +8,7 @@
 | Layout contract | The nine rules every image change keeps: [layout-contract.md](../layout-contract.md) |
 | Mock | A WireMock stand-in for a model provider's API, in the compose stack |
 | Moving tag | `latest`, and for `agent-canvas` also `<version>`: moves with each build from `main` |
-| Package cache | The downloads of cargo, Go modules, npm and pnpm, kept under `/cache` in `workspace` |
+| Package cache | The downloads of cargo, Go modules and pnpm, kept under `/cache` in `workspace` |
 | Runtime user | The user the image runs as, uid 10001: `agent` in `workspace` and `app-factory`, `openhands` in `agent-canvas` |
 | Scenario | A switch in a prompt, such as `[mock:tool-call]`, that makes a mock answer in a set way |
 | Shared pins | The `ARG`s that `agent-canvas` and `workspace` both set, and that must be equal |
