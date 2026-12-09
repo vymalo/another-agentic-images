@@ -10,10 +10,10 @@ The other repositories of the family keep their own roadmaps:
 [another-agentic-platform](https://github.com/vymalo/another-agentic-platform/blob/main/ROADMAP.md).
 The milestones and their epics are in another-agentic-system, which this page calls sys.
 
-## Where it stands (2026-11-28)
+## Where it stands (2026-12-09)
 
 **Built and proven.** The three images build, pass their smoke test as uid 10001 and answer the language-server and
-dev-container checks in CI. The last runs on `main` passed (2026-11-26 and 2026-11-27). All three pull anonymously
+dev-container checks in CI. The last runs on `main` passed: the image builds for `a42cb19` and the Compose run for `89f9fbe` (both 2026-12-08, conclusion `success`). All three pull anonymously
 (*verified 2026-11-28* with a manifest request to `ghcr.io`: `agent-canvas`, `workspace` and the third image answered
 200).
 
@@ -22,7 +22,7 @@ dev-container checks in CI. The last runs on `main` passed (2026-11-26 and 2026-
 
 ## What is missing, incomplete and long
 
-*Read on 2026-11-28 from `main`, its README and its CLAUDE.md.* Open issues that day: 1. A row says what proves it,
+*Read on 2026-12-09 from `main`, its README and its CLAUDE.md.* Open issues that day: 1. A row says what proves it,
 or what has never run.
 
 | Missing: not started | What it is | Card |
@@ -34,7 +34,7 @@ or what has never run.
 | Incomplete: started, or built but unproven | What proves it, or what has never run | Card |
 |---|---|---|
 | The three CLIs (Claude Code, Codex, OpenCode) | Run only against WireMock stand-ins; never against a real model | no card yet |
-| The obscura browser | In the smoke tests; a page rendered by it is not checked in CI | no card yet |
+| The obscura browser | In the smoke tests; the `workspace` smoke test serves a page, runs `obscura fetch ... --screenshot` and asserts the PNG is non-empty (`workspace/Dockerfile` lines 193-215) | no card yet |
 | The shared `/cache` volume | Proven on the image; sharing it across pods is a deployment's own test | no card yet |
 
 | Needs more time | Why it is big | Card |
