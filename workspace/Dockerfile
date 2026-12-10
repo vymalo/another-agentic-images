@@ -230,7 +230,7 @@ RUN bash -lc 'set -e; \
       for c in yaml-language-server vscode-json-language-server bash-language-server docker-langserver shellcheck clangd; do command -v "$c"; done; \
       test "$(taplo --version)" = "taplo 0.10.0"; clangd --version; shellcheck --version; \
       test "$(python3 --version)" = "Python ${PYTHON_VERSION}"; test "$(command -v python3)" = /opt/python/bin/python3; \
-      test "$(pip config get global.cache-dir)" = /cache/pip; pip --version; \
+      test "$(pip cache dir)" = /cache/pip; pip --version; \
       test "$(go env GOTOOLCHAIN)" = local; test ! -e /home/agent/go; \
       test "$(go env GOMODCACHE)" = /cache/go/mod; \
       node -e "require(\"http\").createServer((q,s)=>s.writeHead(200,{\"content-type\":\"text/html\"}).end(\"<h1>obscura</h1>\")).listen(8787,\"127.0.0.1\")" & srv=$!; \
