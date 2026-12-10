@@ -200,10 +200,7 @@ jobs:
           if ! docker image inspect "$image" >/dev/null 2>&1; then
             docker pull "$image"
           fi
-          # The base workspace image is pinned in app-factory/Dockerfile and predates
-          # the six servers of adam-rs ADR 0091, so check the first four only. Drop
-          # --first-four when BASE_IMAGE moves to a workspace image that has all ten.
-          sh tools/check-language-servers.sh --first-four "$image"
+          sh tools/check-language-servers.sh "$image"
 
       - name: App Factory tools and Dart LSP answer
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')

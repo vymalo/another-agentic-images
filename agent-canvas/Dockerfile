@@ -151,7 +151,7 @@ RUN bash -lc 'set -e; \
       rust-analyzer --version; go version; gopls version; \
       typescript-language-server --version; tsc --version; pyright --version; \
       for c in yaml-language-server vscode-json-language-server bash-language-server docker-langserver shellcheck clangd; do command -v "$c"; done; \
-      test "$(taplo --version)" = "taplo 0.10.0"; clangd --version; shellcheck --version; \
+      test "$(taplo --version)" = "taplo ${TAPLO_VERSION}"; clangd --version; shellcheck --version; \
       python3 --version; test ! -e /opt/python; \
       test "$(go env GOTOOLCHAIN)" = local; test ! -e /home/openhands/go; \
       node -e "require(\"http\").createServer((q,s)=>s.writeHead(200,{\"content-type\":\"text/html\"}).end(\"<h1>obscura</h1>\")).listen(8787,\"127.0.0.1\")" & srv=$!; \
