@@ -35,6 +35,7 @@ or what has never run.
 |---|---|---|
 | The three CLIs (Claude Code, Codex, OpenCode) | Run only against WireMock stand-ins; never against a real model | no card yet |
 | The obscura browser | In the smoke tests; the `workspace` smoke test serves a page, runs `obscura fetch ... --screenshot` and asserts the PNG is non-empty (`workspace/Dockerfile` lines 193-215) | no card yet |
+| The six language servers of adam-rs ADR 0091 (taplo, YAML, JSON, shell, Dockerfile, clangd; 2026-12-10) | Built in the install script, both Dockerfiles and the check script, which now proves ten servers. Each probe ran against the real server, with the coder's no-schema settings, outside the image (2026-12-10). The image build and `tools/check-language-servers.sh` in CI have not run on `main` yet. Then adam-rs bumps its `WORKSPACE_TAG` | [#21](https://github.com/vymalo/another-agentic-images/issues/21) |
 | The shared `/cache` volume | Proven on the image; sharing it across pods is a deployment's own test | no card yet |
 
 | Needs more time | Why it is big | Card |

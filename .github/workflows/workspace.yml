@@ -272,7 +272,7 @@ jobs:
           fi
           sh tools/check-devcontainer.sh "$image"
 
-      # The four language servers must answer (tools/check-language-servers.sh):
+      # The ten language servers must answer (tools/check-language-servers.sh):
       # each one, with no network and as the runtime user, reports a deliberate
       # error in a fixture and finds a definition. The image is in the daemon
       # already (loaded above on a pull request, pulled by the previous step on

@@ -1,0 +1,5 @@
+replicas: &replicas 1
+web:
+  copies: *replicas
+name: x
+name: y

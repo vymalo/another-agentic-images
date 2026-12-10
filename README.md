@@ -46,6 +46,11 @@ Every tool the images bake in and the `ARG` that pins it, generated from the Doc
 | TypeScript | `TYPESCRIPT_VERSION` | 6.0.3 | 6.0.3 | inherited |
 | typescript-language-server | `TYPESCRIPT_LANGUAGE_SERVER_VERSION` | 6.1.0 | 6.1.0 | inherited |
 | Pyright | `PYRIGHT_VERSION` | 1.1.414 | 1.1.414 | inherited |
+| yaml-language-server | `YAML_LANGUAGE_SERVER_VERSION` | 2.0.0 | 2.0.0 | inherited |
+| vscode-langservers-extracted | `VSCODE_LANGSERVERS_EXTRACTED_VERSION` | 4.10.0 | 4.10.0 | inherited |
+| bash-language-server | `BASH_LANGUAGE_SERVER_VERSION` | 5.8.1 | 5.8.1 | inherited |
+| dockerfile-language-server-nodejs | `DOCKERFILE_LANGUAGE_SERVER_VERSION` | 0.15.0 | 0.15.0 | inherited |
+| taplo | `TAPLO_VERSION` | 0.10.0 | 0.10.0 | inherited |
 | Node | `NODE_VERSION` | — | 26.14.0 | inherited |
 | fsp | `FSP_VERSION` | — | — | 0.26.0 |
 | cratestack | `CRATESTACK_VERSION` | — | — | 0.20.6 |

@@ -126,7 +126,7 @@ jobs:
           cache-from: type=registry,ref=${{ steps.meta.outputs.cache }}
           cache-to: ${{ (github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))) && format('type=registry,ref={0},mode=max', steps.meta.outputs.cache) || '' }}
 
-      # The four language servers must answer (tools/check-language-servers.sh):
+      # The ten language servers must answer (tools/check-language-servers.sh):
       # each one, with no network and as the runtime user, reports a deliberate
       # error in a fixture and finds a definition. The check runs the image, so it
       # must be in the Docker daemon. A pull request pushed nothing, so build again

@@ -13,13 +13,16 @@ on 2026-09-28.
 `agent-canvas` is upstream `ghcr.io/openhands/agent-canvas` (pinned by tag
 **and** digest). It adds Rust, Flutter/Dart, corepack, sccache, the Claude Code,
 Codex and OpenCode CLIs, and the obscura headless browser (screenshots without
-Chromium). It also adds four language servers:
+Chromium). It also adds ten language servers:
 
 - rust-analyzer;
 - typescript-language-server with `typescript`. `TYPESCRIPT_VERSION` stays on
   6.x, as 7.x ships no `tsserver`;
 - pyright on Node, with no Python interpreter;
-- Go with gopls (`/opt/go`, `/opt/go-tools`, `GOTOOLCHAIN=local`).
+- Go with gopls (`/opt/go`, `/opt/go-tools`, `GOTOOLCHAIN=local`);
+- the six of adam-rs ADR 0091: taplo (a release binary in `/usr/local/bin`),
+  yaml-language-server, vscode-json-language-server, bash-language-server (with
+  Debian's shellcheck), docker-langserver and Debian's clangd.
 
 `workspace` is the same toolchains on a bare `debian:trixie-slim` (pinned by
 tag **and** digest). It has Node 26, git, ssh and tini. It has no Agent Canvas
@@ -39,8 +42,8 @@ goes in the script, and in **both** Dockerfiles' pins and smoke tests.
 `tools/check-pins.sh` (run by every image workflow) fails if the shared pins differ, and if
 README.md's pinned-tools table is not what `tools/pins-table.sh` generates from the Dockerfiles.
 `tools/check-language-servers.sh <image>` (run by both workflows after the build)
-proves the four servers answer: no network, the runtime user, one fixture per
-language in `tools/lsp-fixtures/` with a deliberate error, driven by
+proves the ten servers answer. It runs with no network, as the runtime user, with one
+fixture per language in `tools/lsp-fixtures/` that holds a deliberate error. It is driven by
 `tools/lsp-probe.mjs` (Node standard library only). A new language server needs a
 fixture and a line in that script.
 
