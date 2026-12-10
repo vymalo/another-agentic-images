@@ -54,6 +54,8 @@ bash-language-server|BASH_LANGUAGE_SERVER_VERSION
 dockerfile-language-server-nodejs|DOCKERFILE_LANGUAGE_SERVER_VERSION
 taplo|TAPLO_VERSION
 Node|NODE_VERSION
+Python (python-build-standalone)|PYTHON_VERSION
+Python build tag|PYTHON_BUILD_TAG
 fsp|FSP_VERSION
 cratestack|CRATESTACK_VERSION
 sqlx|SQLX_CLI_VERSION

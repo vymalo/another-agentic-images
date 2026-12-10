@@ -112,7 +112,7 @@ ENV PATH=/home/openhands/.cargo/bin:/opt/cargo/bin:/opt/go/bin:/opt/go-tools/bin
 # ---- Toolchains ----------------------------------------------------------
 # Upstream ships Node (and corepack), Python, git and gcc, so the script only
 # adds the toolchain packages, Rust, Flutter and the CLIs (NODE_VERSION is
-# unset on purpose: no second Node).
+# unset on purpose: no second Node; PYTHON_VERSION is unset too: no second Python).
 #
 # Coding agents: upstream already ships the ACP adapters Agent Canvas drives:
 # /acp-node holds @agentclientprotocol/claude-agent-acp and
@@ -152,6 +152,7 @@ RUN bash -lc 'set -e; \
       typescript-language-server --version; tsc --version; pyright --version; \
       for c in yaml-language-server vscode-json-language-server bash-language-server docker-langserver shellcheck clangd; do command -v "$c"; done; \
       test "$(taplo --version)" = "taplo 0.10.0"; clangd --version; shellcheck --version; \
+      python3 --version; test ! -e /opt/python; \
       test "$(go env GOTOOLCHAIN)" = local; test ! -e /home/openhands/go; \
       node -e "require(\"http\").createServer((q,s)=>s.writeHead(200,{\"content-type\":\"text/html\"}).end(\"<h1>obscura</h1>\")).listen(8787,\"127.0.0.1\")" & srv=$!; \
       for _ in $(seq 50); do curl -fs -o /dev/null http://127.0.0.1:8787/ && break; sleep 0.2; done; \

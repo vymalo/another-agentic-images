@@ -18,7 +18,7 @@ Chromium). It also adds ten language servers:
 - rust-analyzer;
 - typescript-language-server with `typescript`. `TYPESCRIPT_VERSION` stays on
   6.x, as 7.x ships no `tsserver`;
-- pyright on Node, with no Python interpreter;
+- pyright on Node, which does not need an interpreter;
 - Go with gopls (`/opt/go`, `/opt/go-tools`, `GOTOOLCHAIN=local`);
 - the six of adam-rs ADR 0091: taplo (a release binary in `/usr/local/bin`),
   yaml-language-server, vscode-json-language-server, bash-language-server (with
@@ -34,6 +34,12 @@ and no agent process. Its user is `agent` (10001) and its directory is `/work`.
 `/work/workspaces` and `/workspaces`. `workspaceFolder` is not an image-metadata
 property, so the image cannot set it. `tools/check-devcontainer.sh` (run by
 `workspace.yml` after the build) proves the devcontainer CLI can use the image.
+
+**Python.** `workspace` has a pinned CPython (python-build-standalone, sha256-checked) in `/opt/python`, because its
+Debian base has none. `agent-canvas` keeps the Python its upstream base ships and installs none, so the pin (`PYTHON_VERSION`,
+`PYTHON_BUILD_TAG`, `PYTHON_SHA256`) is in `workspace/Dockerfile` only. The install is root-owned: use a virtual
+environment or `pip install --user`. pip's cache is `/cache/pip` and its version check is off, both set in `/etc/pip.conf`.
+There is no linux/arm64 build (the owner decided that on 2026-12-10).
 
 **Both run one script, `toolchains/install.sh`** (bind-mounted by each
 Dockerfile, run once as root). The recipe lives there; each Dockerfile keeps its

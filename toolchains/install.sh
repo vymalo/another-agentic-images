@@ -39,7 +39,7 @@
 #   GOPLS_VERSION           golang.org/x/tools/gopls, with the leading v; must support GO_VERSION
 #   TYPESCRIPT_VERSION      typescript (the tsserver that typescript-language-server drives)
 #   TYPESCRIPT_LANGUAGE_SERVER_VERSION  typescript-language-server
-#   PYRIGHT_VERSION         pyright (a Node program; no Python interpreter is installed)
+#   PYRIGHT_VERSION         pyright (a Node program; it does not need the interpreter below)
 #   YAML_LANGUAGE_SERVER_VERSION            yaml-language-server
 #   VSCODE_LANGSERVERS_EXTRACTED_VERSION    vscode-langservers-extracted (vscode-json-language-server)
 #   BASH_LANGUAGE_SERVER_VERSION            bash-language-server
@@ -55,6 +55,13 @@
 #   NODE_SHA256               when the base image already ships Node (agent-canvas).
 #                             NODE_SHA256 is the linux-x64 .tar.xz digest; required
 #                             with NODE_VERSION.
+#   PYTHON_VERSION          install CPython from astral-sh/python-build-standalone into
+#   PYTHON_BUILD_TAG          /opt/python. Unset all three when the base image already
+#   PYTHON_SHA256             ships Python (agent-canvas). PYTHON_VERSION is the CPython
+#                             version, PYTHON_BUILD_TAG the release tag (a date), and
+#                             PYTHON_SHA256 the digest of its
+#                             cpython-<version>+<tag>-x86_64-unknown-linux-gnu-install_only.tar.gz
+#                             asset; the other two are required with PYTHON_VERSION.
 #   REMOVE_NPM              set to 1 to delete npm and npx once every global package is
 #                             installed (workspace). The package managers stay: corepack
 #                             (pnpm, yarn) does not need npm. Unset: npm stays (agent-canvas).
@@ -106,6 +113,10 @@ id "$TOOLCHAIN_USER" >/dev/null 2>&1 || { echo "user $TOOLCHAIN_USER does not ex
 [ -d "$TOOLCHAIN_HOME" ] || { echo "home $TOOLCHAIN_HOME does not exist" >&2; exit 1; }
 if [ -n "${NODE_VERSION:-}" ]; then
   : "${NODE_SHA256:?NODE_SHA256 is required with NODE_VERSION}"
+fi
+if [ -n "${PYTHON_VERSION:-}" ]; then
+  : "${PYTHON_BUILD_TAG:?PYTHON_BUILD_TAG is required with PYTHON_VERSION}" \
+    "${PYTHON_SHA256:?PYTHON_SHA256 is required with PYTHON_VERSION}"
 fi
 case "$TOOLCHAIN_CACHE" in
   "" | /?*) ;;
@@ -281,6 +292,27 @@ install -m 0755 "${work}/taplo" /usr/local/bin/taplo
 rm -f "${work}/${taplo_gz}" "${work}/taplo"
 [ "$(taplo --version)" = "taplo ${TAPLO_VERSION}" ] || { echo "taplo version mismatch" >&2; exit 1; }
 
+# ---- Python (only when the base image has none) ---------------------------
+# python-build-standalone's install_only tarball, verified against a pinned
+# sha256 (upstream's SHA256SUMS lists it), extracted to /opt/python, root-owned:
+# `pip install` outside a virtual environment fails with EACCES, as `npm i -g`
+# does, so projects use a venv or `pip install --user`. pip's own version check
+# (a self-updater) is off in /etc/pip.conf; the cache goes under TOOLCHAIN_CACHE
+# in the cache block below. The base image's own Python, when it has one, is left alone.
+if [ -n "${PYTHON_VERSION:-}" ]; then
+  py_tar="cpython-${PYTHON_VERSION}+${PYTHON_BUILD_TAG}-x86_64-unknown-linux-gnu-install_only.tar.gz"
+  fetch "https://github.com/astral-sh/python-build-standalone/releases/download/${PYTHON_BUILD_TAG}/$(printf '%s' "$py_tar" | sed 's/+/%2B/')" \
+    "${work}/python.tar.gz"
+  (cd "$work" && printf '%s  %s\n' "$PYTHON_SHA256" python.tar.gz | sha256sum -c -)
+  mkdir "${work}/python-x"
+  tar -xzf "${work}/python.tar.gz" -C "${work}/python-x" --no-same-owner
+  mv "${work}/python-x/python" /opt/python
+  rm -rf "${work}/python.tar.gz" "${work}/python-x"
+  [ "$(/opt/python/bin/python3 --version)" = "Python ${PYTHON_VERSION}" ] \
+    || { echo "python version mismatch" >&2; exit 1; }
+  printf '[global]\ndisable-pip-version-check = true\n' > /etc/pip.conf
+fi
+
 # ---- No npm in the final image (REMOVE_NPM=1) ----------------------------
 # Every `npm install -g` is done, so npm has no job left: remove it and its link
 # files, with the config and logs it wrote. Node, corepack and the installed
@@ -312,6 +344,11 @@ export GOTOOLCHAIN=local
 case ":$PATH:" in *:/opt/cargo/bin:*) ;; *) PATH="$HOME/.cargo/bin:/opt/cargo/bin:/opt/go/bin:/opt/go-tools/bin:/opt/flutter/bin:/opt/flutter/bin/cache/dart-sdk/bin:/opt/obscura/bin:$PATH" ;; esac
 export PATH
 EOF
+if [ -n "${PYTHON_VERSION:-}" ]; then
+  cat >> /etc/profile.d/10-toolchains.sh <<'EOF'
+case ":$PATH:" in *:/opt/python/bin:*) ;; *) PATH="/opt/python/bin:$PATH"; export PATH ;; esac
+EOF
+fi
 
 # ---- Package caches (only when TOOLCHAIN_CACHE is set) -------------------
 # A deployment mounts one volume at TOOLCHAIN_CACHE, and a mount hides whatever
@@ -329,6 +366,7 @@ EOF
 #     no root-owned directory appears under the home. GOCACHE (the build cache)
 #     stays private under ~/.cache: it is not a package cache, and sharing it
 #     would hand compiled objects from one run to every other.
+#   pip: `cache-dir` in /etc/pip.conf (pip's own config file), only with PYTHON_VERSION.
 #   npm: `cache` in the global npmrc of Node's prefix (<prefix>/etc/npmrc),
 #     written by npm itself, which also creates etc/. Not an npm_config_* env var.
 #     Not written when REMOVE_NPM=1: there is no npm.
@@ -339,6 +377,9 @@ if [ -n "$TOOLCHAIN_CACHE" ]; then
   install -d -m 1777 -o "$TOOLCHAIN_UID" -g "$TOOLCHAIN_GID" "$TOOLCHAIN_CACHE"
   if [ "${REMOVE_NPM:-}" != 1 ]; then
     npm config set cache "${TOOLCHAIN_CACHE}/npm" --location=global
+  fi
+  if [ -n "${PYTHON_VERSION:-}" ]; then
+    printf 'cache-dir = %s/pip\n' "$TOOLCHAIN_CACHE" >> /etc/pip.conf
   fi
   cat >> /etc/profile.d/10-toolchains.sh <<EOF
 export CARGO_HOME=${TOOLCHAIN_CACHE}/cargo

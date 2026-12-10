@@ -17,7 +17,7 @@
 # ~/.cargo. See "Package caches" below.
 #
 # No default agent process: ENTRYPOINT is tini only, and the coder image adds
-# its binary on top. Not included: Python, the ACP adapters (claude-agent-acp,
+# its binary on top. Not included: the ACP adapters (claude-agent-acp,
 # codex-acp — upstream Agent Canvas bundles those, the coder does not need them).
 #
 # Also a dev container base image: the devcontainer.metadata label below, and
@@ -77,6 +77,14 @@ ARG BASH_LANGUAGE_SERVER_VERSION=5.8.1
 ARG DOCKERFILE_LANGUAGE_SERVER_VERSION=0.15.0
 ARG TAPLO_VERSION=0.10.0
 ARG TAPLO_SHA256=8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156
+# Python: the base has none, so python-build-standalone's CPython goes to /opt/python.
+# Verified 2026-12-10: release 20261208 is the newest tag of astral-sh/python-build-standalone;
+# 3.14.11 is its newest 3.14. The digest is the x86_64-unknown-linux-gnu install_only asset's,
+# from that release's SHA256SUMS, and matches the downloaded asset. agent-canvas does not repeat
+# these pins: its base image ships Python.
+ARG PYTHON_VERSION=3.14.11
+ARG PYTHON_BUILD_TAG=20261208
+ARG PYTHON_SHA256=042d35ca441d37afc253fd45f4fd73304b76f37f7d94029d6d40811ba0fee144
 # Node 26 (LTS "Lithium"), from nodejs.org, verified against its sha256.
 # Verified 2026-12-07: https://nodejs.org/dist/v26.14.0/SHASUMS256.txt
 # (node-v26.14.0-linux-x64.tar.xz); the downloaded tarball hashed the same.
@@ -143,7 +151,7 @@ ENV RUSTUP_HOME=/opt/rustup \
 # below) win; the rustup launchers come from /opt/cargo/bin. Node is in
 # /usr/local/bin, already on Debian's PATH.
 ENV GOTOOLCHAIN=local
-ENV PATH=/home/agent/.cargo/bin:/opt/cargo/bin:/opt/go/bin:/opt/go-tools/bin:/opt/flutter/bin:/opt/flutter/bin/cache/dart-sdk/bin:/opt/obscura/bin:${PATH}
+ENV PATH=/home/agent/.cargo/bin:/opt/cargo/bin:/opt/go/bin:/opt/go-tools/bin:/opt/flutter/bin:/opt/flutter/bin/cache/dart-sdk/bin:/opt/obscura/bin:/opt/python/bin:${PATH}
 
 # ---- Toolchains ----------------------------------------------------------
 # One RUN, one layer: the chown of /opt and every temporary download happen in
@@ -221,6 +229,8 @@ RUN bash -lc 'set -e; \
       typescript-language-server --version; tsc --version; pyright --version; \
       for c in yaml-language-server vscode-json-language-server bash-language-server docker-langserver shellcheck clangd; do command -v "$c"; done; \
       test "$(taplo --version)" = "taplo 0.10.0"; clangd --version; shellcheck --version; \
+      test "$(python3 --version)" = "Python ${PYTHON_VERSION}"; test "$(command -v python3)" = /opt/python/bin/python3; \
+      test "$(pip cache dir)" = /cache/pip; pip --version; \
       test "$(go env GOTOOLCHAIN)" = local; test ! -e /home/agent/go; \
       test "$(go env GOMODCACHE)" = /cache/go/mod; \
       node -e "require(\"http\").createServer((q,s)=>s.writeHead(200,{\"content-type\":\"text/html\"}).end(\"<h1>obscura</h1>\")).listen(8787,\"127.0.0.1\")" & srv=$!; \

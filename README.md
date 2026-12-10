@@ -52,6 +52,8 @@ Every tool the images bake in and the `ARG` that pins it, generated from the Doc
 | dockerfile-language-server-nodejs | `DOCKERFILE_LANGUAGE_SERVER_VERSION` | 0.15.0 | 0.15.0 | inherited |
 | taplo | `TAPLO_VERSION` | 0.10.0 | 0.10.0 | inherited |
 | Node | `NODE_VERSION` | — | 26.14.0 | inherited |
+| Python (python-build-standalone) | `PYTHON_VERSION` | — | 3.14.11 | inherited |
+| Python build tag | `PYTHON_BUILD_TAG` | — | 20261208 | inherited |
 | fsp | `FSP_VERSION` | — | — | 0.26.0 |
 | cratestack | `CRATESTACK_VERSION` | — | — | 0.20.6 |
 | sqlx | `SQLX_CLI_VERSION` | — | — | 0.9.1 |

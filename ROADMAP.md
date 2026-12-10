@@ -28,7 +28,6 @@ or what has never run.
 | Missing: not started | What it is | Card |
 |---|---|---|
 | linux/arm64 | Flutter and several release tarballs are x86_64 only (the README's statement, *unverified* here) | no card yet |
-| A Python interpreter | In no image; `pyright` runs on Node | no card yet |
 | `workspace` as the default dev container for a repository without a `devcontainer.json` | adam's planned slice 7b; the image is ready as a base, the consumer is not | adam ADR 0052 |
 
 | Incomplete: started, or built but unproven | What proves it, or what has never run | Card |
@@ -36,6 +35,7 @@ or what has never run.
 | The three CLIs (Claude Code, Codex, OpenCode) | Run only against WireMock stand-ins; never against a real model | no card yet |
 | The obscura browser | In the smoke tests; the `workspace` smoke test serves a page, runs `obscura fetch ... --screenshot` and asserts the PNG is non-empty (`workspace/Dockerfile` lines 193-215) | no card yet |
 | The six language servers of adam-rs ADR 0091 (taplo, YAML, JSON, shell, Dockerfile, clangd; 2026-12-10) | Built in the install script, both Dockerfiles and the check script, which now proves ten servers. Each probe ran against the real server, with the coder's no-schema settings, outside the image (2026-12-10). The image build and `tools/check-language-servers.sh` in CI have not run on `main` yet. Then adam-rs bumps its `WORKSPACE_TAG` | [#21](https://github.com/vymalo/another-agentic-images/issues/21) |
+| A pinned Python interpreter in `workspace` (3.14.11, python-build-standalone, 2026-12-10) | Built in the install script and the `workspace` Dockerfile and smoke test; the image build in CI has not run on `main` yet. `agent-canvas` keeps the Python its base ships, so it has no pin | no card yet |
 | The shared `/cache` volume | Proven on the image; sharing it across pods is a deployment's own test | no card yet |
 
 | Needs more time | Why it is big | Card |
