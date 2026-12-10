@@ -1,14 +1,18 @@
 // Drives one language server over stdio and checks that it answers.
 // Node standard library only: Content-Length framing, JSON-RPC 2.0.
 //
-// usage: node lsp-probe.mjs --root <dir> --file <rel> --def <line:char>
-//          --expect <rel>:<line> [--language <id>] [--timeout <seconds>]
-//          -- <server> [args...]
+// usage: node lsp-probe.mjs --root <dir> --file <rel> [--def <line:char>
+//          --expect <rel>:<line>] [--language <id>] [--timeout <seconds>]
+//          [--init <json>] [--settings <json>] -- <server> [args...]
+// --init is the initializationOptions; --settings maps a configuration section
+// to its value, for the server's workspace/configuration requests. Without
+// --def and --expect only the diagnostic is checked (JSON, TOML and other
+// servers that answer no definition).
 //
 // 1. initialize, initialized, textDocument/didOpen of --file.
 // 2. Waits for a publishDiagnostics for that file with an error (severity 1).
-// 3. textDocument/definition at --def (0-based line:char) must land on
-//    --expect (file relative to --root, 0-based line).
+// 3. With --def: textDocument/definition at --def (0-based line:char) must land
+//    on --expect (file relative to --root, 0-based line).
 // 4. shutdown, exit. Exit 0 when all of it held, 1 on a miss, 2 on bad usage.
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -17,7 +21,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 
 function usage() {
   console.error(
-    "usage: lsp-probe.mjs --root <dir> --file <rel> --def <line:char> --expect <rel>:<line> [--language <id>] [--timeout <s>] -- <server> [args...]",
+    "usage: lsp-probe.mjs --root <dir> --file <rel> [--def <line:char> --expect <rel>:<line>] [--language <id>] [--timeout <s>] [--init <json>] [--settings <json>] -- <server> [args...]",
   );
   process.exit(2);
 }
@@ -31,15 +35,18 @@ for (let i = 0; i < dash; i += 2) {
   opts[argv[i].slice(2)] = argv[i + 1];
 }
 const cmd = argv.slice(dash + 1);
-for (const k of ["root", "file", "def", "expect"]) if (!opts[k]) usage();
+for (const k of ["root", "file"]) if (!opts[k]) usage();
+if (Boolean(opts.def) !== Boolean(opts.expect)) usage();
 
 const root = resolve(opts.root);
 const rootUri = pathToFileURL(root).href;
 const fileUri = pathToFileURL(join(root, opts.file)).href;
-const [defLine, defChar] = opts.def.split(":").map(Number);
-const expectAt = opts.expect.lastIndexOf(":");
-const expectFile = join(root, opts.expect.slice(0, expectAt));
-const expectLine = Number(opts.expect.slice(expectAt + 1));
+const [defLine, defChar] = (opts.def ?? "0:0").split(":").map(Number);
+const expectAt = (opts.expect ?? "").lastIndexOf(":");
+const expectFile = join(root, (opts.expect ?? "").slice(0, Math.max(expectAt, 0)));
+const expectLine = Number((opts.expect ?? "").slice(expectAt + 1));
+const initOptions = opts.init ? JSON.parse(opts.init) : undefined;
+const settings = opts.settings ? JSON.parse(opts.settings) : {};
 const timeoutMs = Number(opts.timeout ?? 60) * 1000;
 
 const server = spawn(cmd[0], cmd.slice(1), { cwd: root, stdio: ["pipe", "pipe", "inherit"] });
@@ -74,7 +81,8 @@ function onMessage(m) {
   } else if (m.id !== undefined) {
     // A request from the server: answer the ones servers commonly send.
     let result = null;
-    if (m.method === "workspace/configuration") result = (m.params.items ?? []).map(() => null);
+    if (m.method === "workspace/configuration")
+      result = (m.params.items ?? []).map((i) => settings[i.section] ?? null);
     if (m.method === "workspace/workspaceFolders") result = [{ uri: rootUri, name: "root" }];
     send({ id: m.id, result });
   } else if (m.method === "textDocument/publishDiagnostics" && m.params.uri === fileUri) {
@@ -122,6 +130,7 @@ try {
       processId: process.pid,
       clientInfo: { name: "lsp-probe" },
       rootUri,
+      initializationOptions: initOptions,
       workspaceFolders: [{ uri: rootUri, name: "root" }],
       capabilities: {
         workspace: { configuration: true, workspaceFolders: true },
@@ -148,6 +157,12 @@ try {
   const diags = await within(timeoutMs, errorPromise, `an error diagnostic for ${opts.file}`);
   console.log(`diagnostic: ${diags.find((d) => d.severity === 1).message.split("\n")[0]}`);
 
+  if (!opts.def) {
+    await within(10000, request("shutdown", null), "shutdown");
+    notify("exit", null);
+    await within(10000, new Promise((res) => (exited ? res() : server.once("exit", res))), "exit");
+    process.exit(0);
+  }
   // A server may answer with nothing while it is still loading: ask again.
   const deadline = Date.now() + timeoutMs;
   let loc;

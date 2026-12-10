@@ -77,6 +77,18 @@ ARG GOPLS_VERSION=v0.24.0
 ARG TYPESCRIPT_VERSION=6.0.3
 ARG TYPESCRIPT_LANGUAGE_SERVER_VERSION=6.1.0
 ARG PYRIGHT_VERSION=1.1.414
+# The six servers of adam-rs ADR 0091 (TOML, YAML, JSON, shell, Dockerfile, C).
+# npm versions verified 2026-11-28 with `npm view` (the ticket); taplo 0.10.0 is
+# the newest release of tamasfe/taplo on 2026-12-10 (0.10.1, 0.10.2 and 0.11.0
+# have no taplo-linux-x86_64.gz asset), and the sha256 is of that asset (two
+# downloads hashed the same; upstream publishes no checksum file). shellcheck and
+# clangd come from Debian, with no pin.
+ARG YAML_LANGUAGE_SERVER_VERSION=2.0.0
+ARG VSCODE_LANGSERVERS_EXTRACTED_VERSION=4.10.0
+ARG BASH_LANGUAGE_SERVER_VERSION=5.8.1
+ARG DOCKERFILE_LANGUAGE_SERVER_VERSION=0.15.0
+ARG TAPLO_VERSION=0.10.0
+ARG TAPLO_SHA256=8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156
 # The runtime user the base image already has. toolchains/install.sh creates
 # that user's state (Flutter cache, pnpm config, mount-point parents) as it.
 ARG TOOLCHAIN_USER=openhands
@@ -138,6 +150,8 @@ RUN bash -lc 'set -e; \
       obscura --version; \
       rust-analyzer --version; go version; gopls version; \
       typescript-language-server --version; tsc --version; pyright --version; \
+      for c in yaml-language-server vscode-json-language-server bash-language-server docker-langserver shellcheck clangd; do command -v "$c"; done; \
+      test "$(taplo --version)" = "taplo 0.10.0"; clangd --version; shellcheck --version; \
       test "$(go env GOTOOLCHAIN)" = local; test ! -e /home/openhands/go; \
       node -e "require(\"http\").createServer((q,s)=>s.writeHead(200,{\"content-type\":\"text/html\"}).end(\"<h1>obscura</h1>\")).listen(8787,\"127.0.0.1\")" & srv=$!; \
       for _ in $(seq 50); do curl -fs -o /dev/null http://127.0.0.1:8787/ && break; sleep 0.2; done; \

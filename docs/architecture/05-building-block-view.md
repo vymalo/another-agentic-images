@@ -27,7 +27,7 @@ flowchart LR
 | `workspace/Dockerfile` | The toolchains on `debian:trixie-slim`, user `agent` (uid 10001), no agent process | [workspace](../workspace.md) |
 | `app-factory/Dockerfile` | `workspace` plus `fsp`, `cratestack`, `sqlx`, the Android SDK and NDK | [app-factory](../app-factory.md) |
 | `tools/check-pins.sh`, `tools/pins-table.sh` | The shared pins are equal, and the README's pinned-tools table is generated | [How the images are built](../images.md) |
-| `tools/check-language-servers.sh`, `tools/lsp-probe.mjs` | The four language servers answer, with no network | [agent-canvas](../agent-canvas.md) |
+| `tools/check-language-servers.sh`, `tools/lsp-probe.mjs` | The ten language servers answer, with no network | [agent-canvas](../agent-canvas.md) |
 | `tools/check-devcontainer.sh` | The devcontainer CLI can use a built `workspace` image | [Use it as a dev container](../dev-container.md) |
 | `tools/image-size.sh` | Reports the compressed size of an image | [How an image is released](../release-flow.md) |
 | `compose.yaml`, `dev/` | The images beside WireMock mocks; `dev/try-*.sh` prove each CLI makes a file | [Local testing](../local-testing.md) |

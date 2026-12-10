@@ -1,9 +1,10 @@
 #!/bin/sh
 # Shared toolchain recipe for every image in this repo.
 #
-# Installs Rust, Flutter/Dart, Go, Node tooling, the coding-agent CLIs, the four
-# language servers (rust-analyzer, gopls, typescript-language-server, pyright) and
-# the obscura headless browser, and writes /etc/profile.d/10-toolchains.sh. Each
+# Installs Rust, Flutter/Dart, Go, Node tooling, the coding-agent CLIs, the ten
+# language servers (rust-analyzer, gopls, typescript-language-server, pyright, taplo,
+# yaml-language-server, vscode-json-language-server, bash-language-server,
+# docker-langserver, clangd) and the obscura headless browser, and writes /etc/profile.d/10-toolchains.sh. Each
 # Dockerfile passes the pins and the runtime user as build ARGs (a RUN step sees
 # ARGs as environment variables), then runs this script ONCE, as root, in a
 # single RUN:
@@ -39,6 +40,12 @@
 #   TYPESCRIPT_VERSION      typescript (the tsserver that typescript-language-server drives)
 #   TYPESCRIPT_LANGUAGE_SERVER_VERSION  typescript-language-server
 #   PYRIGHT_VERSION         pyright (a Node program; no Python interpreter is installed)
+#   YAML_LANGUAGE_SERVER_VERSION            yaml-language-server
+#   VSCODE_LANGSERVERS_EXTRACTED_VERSION    vscode-langservers-extracted (vscode-json-language-server)
+#   BASH_LANGUAGE_SERVER_VERSION            bash-language-server
+#   DOCKERFILE_LANGUAGE_SERVER_VERSION      dockerfile-language-server-nodejs (docker-langserver)
+#   TAPLO_VERSION           taplo, without a leading v (its tags have none)
+#   TAPLO_SHA256            sha256 of its taplo-linux-x86_64.gz release asset
 #   TOOLCHAIN_USER          runtime user; must already exist
 #
 # Optional environment:
@@ -77,6 +84,9 @@ set -eu
   "${OPENCODE_VERSION:?}" "${OBSCURA_VERSION:?}" "${OBSCURA_SHA256:?}" \
   "${GO_VERSION:?}" "${GO_SHA256:?}" "${GOPLS_VERSION:?}" \
   "${TYPESCRIPT_VERSION:?}" "${TYPESCRIPT_LANGUAGE_SERVER_VERSION:?}" "${PYRIGHT_VERSION:?}" \
+  "${YAML_LANGUAGE_SERVER_VERSION:?}" "${VSCODE_LANGSERVERS_EXTRACTED_VERSION:?}" \
+  "${BASH_LANGUAGE_SERVER_VERSION:?}" "${DOCKERFILE_LANGUAGE_SERVER_VERSION:?}" \
+  "${TAPLO_VERSION:?}" "${TAPLO_SHA256:?}" \
   "${TOOLCHAIN_USER:?}"
 TOOLCHAIN_HOME="${TOOLCHAIN_HOME:-/home/${TOOLCHAIN_USER}}"
 TOOLCHAIN_UID="${TOOLCHAIN_UID:-10001}"
@@ -118,10 +128,11 @@ fetch() { # fetch <url> <dest>
 # ---- System packages the toolchains need -------------------------------
 # unzip: Flutter/pub. pkg-config (+ libssl-dev from the prerequisites):
 # openssl-sys. clang + lld: bindgen / faster links. cmake: C deps built by
-# build.rs. protobuf-compiler: prost/tonic codegen.
+# build.rs. protobuf-compiler: prost/tonic codegen. shellcheck: the diagnostics
+# of bash-language-server. clangd: the C and C++ language server, Debian's.
 apt-get update
 apt-get install -y --no-install-recommends \
-  unzip pkg-config clang lld cmake protobuf-compiler
+  unzip pkg-config clang lld cmake protobuf-compiler shellcheck clangd
 rm -rf /var/lib/apt/lists/*
 
 # ---- Node (only when the base image has none) ---------------------------
@@ -239,7 +250,10 @@ npm install -g --no-fund --no-audit \
   "@openai/codex@${CODEX_VERSION}" \
   "opencode-ai@${OPENCODE_VERSION}"
 
-# ---- Language servers on Node: TypeScript and Python (pyright) ------------
+# ---- Language servers on Node ------------------------------------------------
+# TypeScript and Python (pyright), then YAML, JSON, shell and Dockerfile
+# (adam-rs ADR 0091). vscode-langservers-extracted also brings the CSS, HTML,
+# ESLint and Markdown servers.
 # rust-analyzer comes with rustup above and gopls with Go. typescript-language-
 # server needs a typescript that has a tsserver, and the TypeScript 7 native
 # port ships none (verified 2026-11-17: the server refuses to start with 7.0.2),
@@ -248,8 +262,24 @@ npm install -g --no-fund --no-audit \
 npm install -g --no-fund --no-audit \
   "typescript@${TYPESCRIPT_VERSION}" \
   "typescript-language-server@${TYPESCRIPT_LANGUAGE_SERVER_VERSION}" \
-  "pyright@${PYRIGHT_VERSION}"
+  "pyright@${PYRIGHT_VERSION}" \
+  "yaml-language-server@${YAML_LANGUAGE_SERVER_VERSION}" \
+  "vscode-langservers-extracted@${VSCODE_LANGSERVERS_EXTRACTED_VERSION}" \
+  "bash-language-server@${BASH_LANGUAGE_SERVER_VERSION}" \
+  "dockerfile-language-server-nodejs@${DOCKERFILE_LANGUAGE_SERVER_VERSION}"
 npm cache clean --force
+
+# ---- taplo (the TOML language server) -------------------------------------
+# The static binary of a tamasfe/taplo release, into /usr/local/bin. The npm
+# package @taplo/cli is a WebAssembly build, so it is not used. The release has
+# no checksum file: TAPLO_SHA256 is the digest of the asset itself.
+taplo_gz="taplo-linux-x86_64.gz"
+fetch "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/${taplo_gz}" "${work}/${taplo_gz}"
+(cd "$work" && printf '%s  %s\n' "$TAPLO_SHA256" "$taplo_gz" | sha256sum -c -)
+gzip -dc "${work}/${taplo_gz}" > "${work}/taplo"
+install -m 0755 "${work}/taplo" /usr/local/bin/taplo
+rm -f "${work}/${taplo_gz}" "${work}/taplo"
+[ "$(taplo --version)" = "taplo ${TAPLO_VERSION}" ] || { echo "taplo version mismatch" >&2; exit 1; }
 
 # ---- No npm in the final image (REMOVE_NPM=1) ----------------------------
 # Every `npm install -g` is done, so npm has no job left: remove it and its link

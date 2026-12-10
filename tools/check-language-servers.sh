@@ -1,12 +1,16 @@
 #!/bin/sh
-# Proves that the four language servers baked into an image answer: rust-analyzer,
-# typescript-language-server, pyright and gopls. For each language the script runs
+# Proves that the ten language servers baked into an image answer: rust-analyzer,
+# typescript-language-server, pyright, gopls, taplo, yaml-language-server,
+# vscode-json-language-server, bash-language-server, docker-langserver and clangd.
+# The servers of adam-rs ADR 0091 are started with the settings the coder uses, so
+# none fetches a schema. For each language the script runs
 # the image as its runtime user, with no network, in a login shell, and drives the
 # server over stdio with tools/lsp-probe.mjs against a tiny fixture from
 # tools/lsp-fixtures/<language>/ (copied to a writable directory first):
 #   initialize, didOpen of a file that holds ONE deliberate error, an error
-#   diagnostic for that file, a definition request that lands on the known line,
-#   shutdown, exit.
+#   diagnostic for that file, a definition request that lands on the known line
+#   (not for taplo, vscode-json-language-server and docker-langserver, which
+#   answer no definition: their fixtures prove the diagnostic only), shutdown, exit.
 # Prints one line per language and exits non-zero when any of them missed.
 # Used by agent-canvas.yml and workspace.yml after the build; also runnable by
 # hand against any image the local Docker daemon has (or can pull).
@@ -69,5 +73,23 @@ probe pyright python \
 probe gopls go \
   --file main.go --language go --def 6:14 --expect util.go:2 --timeout 90 -- gopls serve
 
-[ "$failed" = 0 ] && echo "ok: all four language servers answer in ${image}"
+# ADR 0091: the coder starts each of these with no schema download.
+probe taplo toml \
+  --file config.toml --language toml --timeout 60 \
+  --settings '{"evenBetterToml":{"schema":{"enabled":false}}}' -- taplo lsp stdio
+probe yaml-language-server yaml \
+  --file config.yaml --language yaml --def 2:11 --expect config.yaml:0 --timeout 60 \
+  --settings '{"yaml":{"schemaStore":{"enable":false},"kubernetesCRDStore":{"enable":false}}}' \
+  -- yaml-language-server --stdio
+probe vscode-json-language-server json \
+  --file config.json --language json --timeout 60 \
+  --init '{"handledSchemaProtocols":["file"]}' -- vscode-json-language-server --stdio
+probe bash-language-server shell \
+  --file main.sh --language shellscript --def 7:2 --expect main.sh:2 --timeout 60 -- bash-language-server start
+probe docker-langserver dockerfile \
+  --file Dockerfile --language dockerfile --timeout 60 -- docker-langserver --stdio
+probe clangd c \
+  --file main.c --language c --def 5:9 --expect main.c:0 --timeout 60 -- clangd --background-index=false
+
+[ "$failed" = 0 ] && echo "ok: all ten language servers answer in ${image}"
 exit "$failed"
