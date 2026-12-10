@@ -11,7 +11,7 @@
 #
 # amd64 only (inherited from workspace: Flutter and x86_64 release tarballs).
 
-ARG BASE_IMAGE=ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-e5ebd96@sha256:98ae93c5011b0cac3602ff35fe2f5b0e7c41bb498800de3d5ff6048dba5e79c4
+ARG BASE_IMAGE=ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-5bcd8fa@sha256:4bdf49b601974950d038eb572d11630aac70e3d1df10b6e2657923f133125c16
 FROM ${BASE_IMAGE}
 
 ARG TOOLCHAIN_UID=10001

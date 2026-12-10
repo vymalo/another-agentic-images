@@ -19,17 +19,11 @@
 # 180 s. The fixtures need no network and the container gets none, so a server
 # that wants to fetch something fails here instead of passing by luck.
 # needs: docker.
-# usage: tools/check-language-servers.sh [--first-four] <image>
-# --first-four checks only rust-analyzer, typescript-language-server, pyright and
-# gopls. app-factory uses it while its pinned base workspace image predates the
-# other six; drop it from app-factory.yml when that pin moves to an image that has
-# them. Every other caller checks all ten.
+# usage: tools/check-language-servers.sh <image>
 set -eu
 
-usage() { echo "usage: $0 [--first-four] <image>" >&2; exit 2; }
+usage() { echo "usage: $0 <image>" >&2; exit 2; }
 
-only_first_four=0
-if [ "${1:-}" = "--first-four" ]; then only_first_four=1; shift; fi
 [ $# -eq 1 ] || usage
 image=$1
 command -v docker >/dev/null 2>&1 || { echo "check-language-servers: missing prerequisite: docker" >&2; exit 1; }
@@ -78,11 +72,6 @@ probe pyright python \
   --file main.py --language python --def 3:7 --expect util.py:0 --timeout 60 -- pyright-langserver --stdio
 probe gopls go \
   --file main.go --language go --def 6:14 --expect util.go:2 --timeout 90 -- gopls serve
-
-if [ "$only_first_four" = 1 ]; then
-  [ "$failed" = 0 ] && echo "ok: the first four language servers answer in ${image}"
-  exit "$failed"
-fi
 
 # ADR 0091: the coder starts each of these with no schema download.
 probe taplo toml \

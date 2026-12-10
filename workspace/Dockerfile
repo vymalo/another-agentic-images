@@ -228,7 +228,7 @@ RUN bash -lc 'set -e; \
       rust-analyzer --version; go version; gopls version; \
       typescript-language-server --version; tsc --version; pyright --version; \
       for c in yaml-language-server vscode-json-language-server bash-language-server docker-langserver shellcheck clangd; do command -v "$c"; done; \
-      test "$(taplo --version)" = "taplo 0.10.0"; clangd --version; shellcheck --version; \
+      test "$(taplo --version)" = "taplo ${TAPLO_VERSION}"; clangd --version; shellcheck --version; \
       test "$(python3 --version)" = "Python ${PYTHON_VERSION}"; test "$(command -v python3)" = /opt/python/bin/python3; \
       test "$(pip cache dir)" = /cache/pip; pip --version; \
       test "$(go env GOTOOLCHAIN)" = local; test ! -e /home/agent/go; \
