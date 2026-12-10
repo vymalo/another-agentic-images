@@ -17,6 +17,11 @@ dev-container checks in CI. The last runs on `main` passed: the image builds for
 (*verified 2026-11-28* with a manifest request to `ghcr.io`: `agent-canvas`, `workspace` and the third image answered
 200).
 
+**Proven on `main` on 2026-12-10.** The image builds for `ad9df5b` passed (conclusion `success`). The workspace and
+agent-canvas builds ran the language-server check, which now proves ten servers, including the six of adam-rs ADR 0091
+([#21](https://github.com/vymalo/another-agentic-images/issues/21)). The `workspace` smoke test proves the pinned Python
+3.14.11. Next, adam-rs bumps its `WORKSPACE_TAG`.
+
 **Releases.** This repository has no release-please, on purpose. It publishes `<version>-<sha7>` tags from `main`, as
 [How an image is released](docs/release-flow.md) says.
 
@@ -34,8 +39,6 @@ or what has never run.
 |---|---|---|
 | The three CLIs (Claude Code, Codex, OpenCode) | Run only against WireMock stand-ins; never against a real model | no card yet |
 | The obscura browser | In the smoke tests; the `workspace` smoke test serves a page, runs `obscura fetch ... --screenshot` and asserts the PNG is non-empty (`workspace/Dockerfile` lines 193-215) | no card yet |
-| The six language servers of adam-rs ADR 0091 (taplo, YAML, JSON, shell, Dockerfile, clangd; 2026-12-10) | Built in the install script, both Dockerfiles and the check script, which now proves ten servers. Each probe ran against the real server, with the coder's no-schema settings, outside the image (2026-12-10). The image build and `tools/check-language-servers.sh` in CI have not run on `main` yet. Then adam-rs bumps its `WORKSPACE_TAG` | [#21](https://github.com/vymalo/another-agentic-images/issues/21) |
-| A pinned Python interpreter in `workspace` (3.14.11, python-build-standalone, 2026-12-10) | Built in the install script and the `workspace` Dockerfile and smoke test; the image build in CI has not run on `main` yet. `agent-canvas` keeps the Python its base ships, so it has no pin | no card yet |
 | The shared `/cache` volume | Proven on the image; sharing it across pods is a deployment's own test | no card yet |
 
 | Needs more time | Why it is big | Card |
