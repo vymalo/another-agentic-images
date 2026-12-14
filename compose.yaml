@@ -97,10 +97,10 @@ services:
       - ./dev/wiremock/anthropic/__files:/home/wiremock/__files:ro
 
   # The published workspace image, pinned by its immutable <rust>-<sha7> tag
-  # and digest (checked anonymously pullable on 2026-12-08).
+  # and digest (checked anonymously pullable on 2026-12-14).
   workspace:
     <<: *workspace
-    image: ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-ff349ed@sha256:c659c6c6f04de5c47b311662a924a1a8117f2f8e0c0e44c88f470946dedae77a
+    image: ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-ad9df5b@sha256:b7cb08718ab9e960d0b3e5af253d34ea9cef4156c0962eca01dfd786c3b7f507
 
   # The same image built from this checkout, as .github/workflows/workspace.yml
   # builds it: repo root as the context, the optional build secret github_token
@@ -124,7 +124,7 @@ services:
   # ~/.openhands and /projects).
   agent-canvas:
     profiles: ["agent-canvas"]
-    image: ghcr.io/vymalo/another-agentic-images/agent-canvas:1.24.0-9dadc8f@sha256:7c519799d688efb277905fa72f7970a49d8f155246517a54892951b2d9954ad9
+    image: ghcr.io/vymalo/another-agentic-images/agent-canvas:1.24.0-ad9df5b@sha256:b91acb0e0f7cb16c88e90c1196a8b69d636ce47c44be5a550271a103df5b0467
     restart: unless-stopped
     environment: *mock-env
     ports:
