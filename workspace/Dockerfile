@@ -231,6 +231,8 @@ RUN bash -lc 'set -e; \
       test "$(taplo --version)" = "taplo ${TAPLO_VERSION}"; clangd --version; shellcheck --version; \
       test "$(python3 --version)" = "Python ${PYTHON_VERSION}"; test "$(command -v python3)" = /opt/python/bin/python3; \
       test "$(pip cache dir)" = /cache/pip; pip --version; \
+      ! python3 -c 'import setuptools' 2>/dev/null || { echo 'setuptools present' >&2; exit 1; }; \
+      test -z "$(find /opt/python -iname 'bom.cdx.json' -o -iname 'setuptools*' | head -1)"; \
       test "$(go env GOTOOLCHAIN)" = local; test ! -e /home/agent/go; \
       test "$(go env GOMODCACHE)" = /cache/go/mod; \
       node -e "require(\"http\").createServer((q,s)=>s.writeHead(200,{\"content-type\":\"text/html\"}).end(\"<h1>obscura</h1>\")).listen(8787,\"127.0.0.1\")" & srv=$!; \

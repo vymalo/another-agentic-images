@@ -311,6 +311,15 @@ if [ -n "${PYTHON_VERSION:-}" ]; then
   [ "$(/opt/python/bin/python3 --version)" = "Python ${PYTHON_VERSION}" ] \
     || { echo "python version mismatch" >&2; exit 1; }
   printf '[global]\ndisable-pip-version-check = true\n' > /etc/pip.conf
+  # pip vendors only pkg_resources (from setuptools 70.3.0, per pip/_vendor/vendor.txt)
+  # and ships a CycloneDX list of its vendored libraries, pip/_vendor/bom.cdx.json.
+  # Image scanners read that list as an installed "setuptools 70.3.0" and report
+  # CVE-2025-47273, a flaw in setuptools.package_index, which pip does not vendor.
+  # The image holds no setuptools. The list is metadata nothing reads at run time,
+  # so remove it; pip itself is unchanged (a newer pip still vendors 70.3.0).
+  rm -f /opt/python/lib/python*/site-packages/pip/_vendor/bom.cdx.json
+  ! ls /opt/python/lib/python*/site-packages/pip/_vendor/bom.cdx.json > /dev/null 2>&1 \
+    || { echo "pip vendored bom still present" >&2; exit 1; }
 fi
 
 # ---- No npm in the final image (REMOVE_NPM=1) ----------------------------
