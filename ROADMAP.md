@@ -10,7 +10,7 @@ The other repositories of the family keep their own roadmaps:
 [another-agentic-platform](https://github.com/vymalo/another-agentic-platform/blob/main/ROADMAP.md).
 The milestones and their epics are in another-agentic-system, which this page calls sys.
 
-## Where it stands (2026-12-09)
+## Where it stands (2026-12-14)
 
 **Built and proven.** The three images build, pass their smoke test as uid 10001 and answer the language-server and
 dev-container checks in CI. The last runs on `main` passed: the image builds for `a42cb19` and the Compose run for `89f9fbe` (both 2026-12-08, conclusion `success`). All three pull anonymously
@@ -19,31 +19,36 @@ dev-container checks in CI. The last runs on `main` passed: the image builds for
 
 **Proven on `main` on 2026-12-10.** The image builds for `ad9df5b` passed (conclusion `success`). The workspace and
 agent-canvas builds ran the language-server check, which now proves ten servers, including the six of adam-rs ADR 0091
-([#21](https://github.com/vymalo/another-agentic-images/issues/21)). The `workspace` smoke test proves the pinned Python
-3.14.11. Next, adam-rs bumps its `WORKSPACE_TAG`.
+([#21](https://github.com/vymalo/another-agentic-images/issues/21)). The `workspace` smoke test proves the pinned
+Python 3.14.11. The adam-rs repository still pins the workspace image `1.100.0-ff349ed` (its `deploy/coder` render and tests), which is older than
+the language servers and Python. Until adam-rs bumps that pin, a user does not get them. That bump is a pull request in
+adam-rs, not in this repository.
+
+**Decided: no linux/arm64.** There is no linux/arm64 build, and none is planned (the owner decided on 2026-12-10;
+[the image guide](docs/images.md)).
+
+**Built and proven: the obscura browser.** The `workspace` smoke test serves a page, runs `obscura fetch ... --screenshot`
+and asserts the PNG is non-empty (`workspace/Dockerfile`, from line 213).
 
 **Releases.** This repository has no release-please, on purpose. It publishes `<version>-<sha7>` tags from `main`, as
 [How an image is released](docs/release-flow.md) says.
 
 ## What is missing, incomplete and long
 
-*Read on 2026-12-09 from `main`, its README and its CLAUDE.md.* Open issues that day: 1. A row says what proves it,
+*Read on 2026-12-14 from `main`, its README and its CLAUDE.md.* Open issues that day: 0. A row says what proves it,
 or what has never run.
 
 | Missing: not started | What it is | Card |
 |---|---|---|
-| linux/arm64 | Flutter and several release tarballs are x86_64 only (the README's statement, *unverified* here) | no card yet |
-| `workspace` as the default dev container for a repository without a `devcontainer.json` | adam's planned slice 7b; the image is ready as a base, the consumer is not | adam ADR 0052 |
+| `workspace` as the default dev container for a repository without a `devcontainer.json` | Built on the adam-rs side (slice 7b, decided 2026-12-12, and its chart, 7c). The image is ready as a base. The consumer uses the pinned `1.100.0-ff349ed` until adam-rs bumps its pin | adam ADR 0052 |
 
 | Incomplete: started, or built but unproven | What proves it, or what has never run | Card |
 |---|---|---|
 | The three CLIs (Claude Code, Codex, OpenCode) | Run only against WireMock stand-ins; never against a real model | no card yet |
-| The obscura browser | In the smoke tests; the `workspace` smoke test serves a page, runs `obscura fetch ... --screenshot` and asserts the PNG is non-empty (`workspace/Dockerfile` lines 193-215) | no card yet |
 | The shared `/cache` volume | Proven on the image; sharing it across pods is a deployment's own test | no card yet |
 
 | Needs more time | Why it is big | Card |
 |---|---|---|
-| arm64 for every tool | Each upstream tool needs an arm64 build; Flutter may have none | no card yet |
 | Proving a pin bump on real work | The smoke test proves tools start; only real tasks in a run pod prove they work, and that waits for R3 | [sys#359](https://github.com/vymalo/another-agentic-system/issues/359) |
 
 ## Where this repository's work sits
