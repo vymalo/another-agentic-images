@@ -19,8 +19,8 @@ dev-container checks in CI. The last runs on `main` passed: the image builds for
 
 **Proven on `main` on 2026-12-10.** The image builds for `ad9df5b` passed (conclusion `success`). The workspace and
 agent-canvas builds ran the language-server check, which now proves ten servers, including the six of adam-rs ADR 0091
-([#21](https://github.com/vymalo/another-agentic-images/issues/21)). The `workspace` smoke test proves the pinned Python
-3.14.11. adam-rs still pins the workspace image `1.100.0-ff349ed` (its `deploy/coder` render and tests), which is older than
+([#21](https://github.com/vymalo/another-agentic-images/issues/21)). The `workspace` smoke test proves the pinned
+Python 3.14.11. The adam-rs repository still pins the workspace image `1.100.0-ff349ed` (its `deploy/coder` render and tests), which is older than
 the language servers and Python. Until adam-rs bumps that pin, a user does not get them. That bump is a pull request in
 adam-rs, not in this repository.
 
