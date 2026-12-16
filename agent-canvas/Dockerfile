@@ -63,12 +63,12 @@ ARG OPENCODE_VERSION=1.19.6
 ARG OBSCURA_VERSION=0.2.7
 ARG OBSCURA_SHA256=11b53d27cd743e00e196e216920e7f3f794cf378e3f1792b8d25d3beabaf9cad
 # Language servers (the coder's diagnostics, definition and references tools).
-# Go, from go.dev, and the sha256 of its go1.27.4.linux-amd64.tar.gz. Verified
-# 2026-11-17: https://go.dev/dl/?mode=json (newest stable, 1.27.4). gopls v0.24.0:
+# Go, from go.dev, and the sha256 of its go1.27.5.linux-amd64.tar.gz. Verified
+# 2026-12-16: https://go.dev/dl/?mode=json (newest stable, 1.27.5). gopls v0.24.0:
 # the proxy.golang.org @latest of golang.org/x/tools/gopls (2026-10-14), whose
 # go.mod says go 1.27.0, so it builds with that Go; GOTOOLCHAIN=local keeps it so.
-ARG GO_VERSION=1.27.4
-ARG GO_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+ARG GO_VERSION=1.27.5
+ARG GO_SHA256=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 ARG GOPLS_VERSION=v0.24.0
 # TypeScript 6.0.3, not the 7.0.2 that npm calls latest: the 7.x native port ships
 # no tsserver and typescript-language-server 6.1.0 exits with "Could not find a

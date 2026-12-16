@@ -41,7 +41,7 @@ Every tool the images bake in and the `ARG` that pins it, generated from the Doc
 | Codex | `CODEX_VERSION` | 0.172.0 | 0.172.0 | inherited |
 | OpenCode | `OPENCODE_VERSION` | 1.19.6 | 1.19.6 | inherited |
 | obscura | `OBSCURA_VERSION` | 0.2.7 | 0.2.7 | inherited |
-| Go | `GO_VERSION` | 1.27.4 | 1.27.4 | inherited |
+| Go | `GO_VERSION` | 1.27.5 | 1.27.5 | inherited |
 | gopls | `GOPLS_VERSION` | v0.24.0 | v0.24.0 | inherited |
 | TypeScript | `TYPESCRIPT_VERSION` | 6.0.3 | 6.0.3 | inherited |
 | typescript-language-server | `TYPESCRIPT_LANGUAGE_SERVER_VERSION` | 6.1.0 | 6.1.0 | inherited |

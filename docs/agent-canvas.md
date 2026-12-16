@@ -8,7 +8,7 @@
 | Flutter/Dart | Flutter SDK `3.50.1` (bundles Dart), web artifacts precached |
 | Node | upstream Node 24 + corepack shims (pnpm/yarn resolve each project's `packageManager`); pnpm store in `~/.cache/pnpm-store` |
 | Coding agents | Claude Code `2.1.332`, Codex `0.172.0` and OpenCode `1.19.6` CLIs (sign in, terminal use; `opencode serve`/`web`/`acp`). The ACP adapters Agent Canvas drives Claude Code and Codex through (`claude-agent-acp`, `codex-acp`, plus `gemini`) come from upstream's `/acp-node`. Self-updaters are disabled — bump via the `ARG`s |
-| Language servers | [Ten, for Rust, TypeScript, Python, Go, TOML, YAML, JSON, shell, Dockerfile and C/C++](#language-servers): `rust-analyzer` (a rustup component), `typescript-language-server` `6.1.0` with `typescript` `6.0.3`, `pyright` `1.1.414`, Go `1.27.4` with `gopls` `v0.24.0` (in `/opt/go` and `/opt/go-tools`), and the six of adam-rs ADR 0091 (below) |
+| Language servers | [Ten, for Rust, TypeScript, Python, Go, TOML, YAML, JSON, shell, Dockerfile and C/C++](#language-servers): `rust-analyzer` (a rustup component), `typescript-language-server` `6.1.0` with `typescript` `6.0.3`, `pyright` `1.1.414`, Go `1.27.5` with `gopls` `v0.24.0` (in `/opt/go` and `/opt/go-tools`), and the six of adam-rs ADR 0091 (below) |
 | Browser | [obscura](https://github.com/h4ckf0r0day/obscura) `0.2.7`: a headless browser with its own renderer, for screenshots without Playwright or Chromium: `obscura fetch http://127.0.0.1:3000 --allow-private-network --screenshot shot.png` ([below](#obscura)) |
 | Native deps | clang, lld, cmake, pkg-config, protobuf-compiler |
 
