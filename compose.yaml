@@ -97,7 +97,7 @@ services:
       - ./dev/wiremock/anthropic/__files:/home/wiremock/__files:ro
 
   # The published workspace image, pinned by its immutable <rust>-<sha7> tag
-  # and digest (checked anonymously pullable on 2026-12-14).
+  # and digest (checked anonymously pullable on 2026-12-18).
   workspace:
     <<: *workspace
     image: ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-e0ada7d@sha256:87f3f416b8edec05ecb97656f33781ad8e92ccfb38b757620d8826cafe90fde4
