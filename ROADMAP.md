@@ -10,19 +10,25 @@ The other repositories of the family keep their own roadmaps:
 [another-agentic-platform](https://github.com/vymalo/another-agentic-platform/blob/main/ROADMAP.md).
 The milestones and their epics are in another-agentic-system, which this page calls sys.
 
-## Where it stands (2026-12-14)
+## Where it stands (2026-12-18)
 
 **Built and proven.** The three images build, pass their smoke test as uid 10001 and answer the language-server and
-dev-container checks in CI. The last runs on `main` passed: the image builds for `a42cb19` and the Compose run for `89f9fbe` (both 2026-12-08, conclusion `success`). All three pull anonymously
+dev-container checks in CI. The last runs on `main` passed: the workspace and agent-canvas builds for `e0ada7d` (2026-12-16) and the Compose run for `d9eceb0` (2026-12-14), conclusion `success`. All three pull anonymously
 (*verified 2026-11-28* with a manifest request to `ghcr.io`: `agent-canvas`, `workspace` and the third image answered
 200).
 
 **Proven on `main` on 2026-12-10.** The image builds for `ad9df5b` passed (conclusion `success`). The workspace and
 agent-canvas builds ran the language-server check, which now proves ten servers, including the six of adam-rs ADR 0091
 ([#21](https://github.com/vymalo/another-agentic-images/issues/21)). The `workspace` smoke test proves the pinned
-Python 3.14.11. The adam-rs repository still pins the workspace image `1.100.0-ff349ed` (its `deploy/coder` render and tests), which is older than
-the language servers and Python. Until adam-rs bumps that pin, a user does not get them. That bump is a pull request in
-adam-rs, not in this repository.
+Python 3.14.11.
+
+**Go 1.27.5, 2026-12-16 ([#47](https://github.com/vymalo/another-agentic-images/pull/47)).** `GO_VERSION` and `GO_SHA256` moved
+in both Dockerfiles, and gopls is rebuilt with that Go. Proof: `sh tools/check-pins.sh` and the `Build workspace` and
+`Build agent-canvas` jobs for `e0ada7d`, all `success`. The Trivy result that motivated it is read in
+adam-rs#993, not re-run here.
+
+**The consumer's pin.** adam-rs's `deploy/coder/values.yaml` pins `1.100.0-e0ada7d` (read 2026-12-18), so the
+language servers, Python and Go 1.27.5 reach the coder. `compose.yaml` still pins `1.100.0-ad9df5b`.
 
 **Decided: no linux/arm64.** There is no linux/arm64 build, and none is planned (the owner decided on 2026-12-10;
 [the image guide](docs/images.md)).
@@ -35,16 +41,18 @@ and asserts the PNG is non-empty (`workspace/Dockerfile`, from line 213).
 
 ## What is missing, incomplete and long
 
-*Read on 2026-12-14 from `main`, its README and its CLAUDE.md.* Open issues that day: 0. A row says what proves it,
+*Read on 2026-12-18 from `main`, its README and its CLAUDE.md.* Open issues that day: 0. A row says what proves it,
 or what has never run.
 
 | Missing: not started | What it is | Card |
 |---|---|---|
-| `workspace` as the default dev container for a repository without a `devcontainer.json` | Built on the adam-rs side (slice 7b, decided 2026-12-12, and its chart, 7c). The image is ready as a base. The consumer uses the pinned `1.100.0-ff349ed` until adam-rs bumps its pin | adam ADR 0052 |
+| `workspace` as the default dev container for a repository without a `devcontainer.json` | Built on the adam-rs side (slice 7b, decided 2026-12-12, and its chart, 7c). The image is ready as a base. The consumer pins `1.100.0-e0ada7d` | adam ADR 0052 |
 
 | Incomplete: started, or built but unproven | What proves it, or what has never run | Card |
 |---|---|---|
 | The three CLIs (Claude Code, Codex, OpenCode) | Run only against WireMock stand-ins; never against a real model | no card yet |
+| Image signing | The `workspace` workflow signs by digest on a push to `main` (cosign, #36; verify command in `docs/workspace.md`). No verification run is recorded here | no card yet |
+| `app-factory` base, Go 1.27.4 | Its `BASE_IMAGE` is the workspace image `1.100.0-5bcd8fa`, from before #47, so it carries Go 1.27.4; it has no build for `e0ada7d`. `compose.yaml` pins `ad9df5b` | no card yet |
 | The shared `/cache` volume | Proven on the image; sharing it across pods is a deployment's own test | no card yet |
 
 | Needs more time | Why it is big | Card |
