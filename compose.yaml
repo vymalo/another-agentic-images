@@ -100,7 +100,7 @@ services:
   # and digest (checked anonymously pullable on 2026-12-14).
   workspace:
     <<: *workspace
-    image: ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-ad9df5b@sha256:b7cb08718ab9e960d0b3e5af253d34ea9cef4156c0962eca01dfd786c3b7f507
+    image: ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-e0ada7d@sha256:87f3f416b8edec05ecb97656f33781ad8e92ccfb38b757620d8826cafe90fde4
 
   # The same image built from this checkout, as .github/workflows/workspace.yml
   # builds it: repo root as the context, the optional build secret github_token
