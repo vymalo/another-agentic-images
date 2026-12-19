@@ -51,7 +51,7 @@ or what has never run.
 | Incomplete: started, or built but unproven | What proves it, or what has never run | Card |
 |---|---|---|
 | The three CLIs (Claude Code, Codex, OpenCode) | Run only against WireMock stand-ins; never against a real model | no card yet |
-| Image signing | The `workspace` workflow signs by digest on a push to `main` (cosign, #36; verify command in `docs/workspace.md`). No verification run is recorded here | no card yet |
+| Image signing | The `workspace` workflow signs by digest on a push to `main` (cosign, #36) and verifies the signature right after, against its own workflow identity (#50). The first run on `main`, [50438189271](https://github.com/vymalo/another-agentic-images/actions/runs/50438189271), signed and verified. Only the `workspace` image is signed | no card yet |
 | `app-factory` base, Go 1.27.4 | Its `BASE_IMAGE` is the workspace image `1.100.0-5bcd8fa`, from before #47, so it carries Go 1.27.4; it has no build for `e0ada7d`. `compose.yaml` pins `ad9df5b` | no card yet |
 | The shared `/cache` volume | Proven on the image; sharing it across pods is a deployment's own test | no card yet |
 
