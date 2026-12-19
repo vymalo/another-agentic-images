@@ -175,6 +175,21 @@ jobs:
           cosign sign --yes "${REGISTRY}/${IMAGE_NAME}@${DIGEST}"
           echo "Signed \`${REGISTRY}/${IMAGE_NAME}@${DIGEST}\`" >> "$GITHUB_STEP_SUMMARY"
 
+      # Verifies the digest just signed, against this workflow's own identity: the
+      # file at the ref that built it (GITHUB_WORKFLOW_REF) and GitHub's OIDC issuer.
+      # A signature by anything else fails the job.
+      - name: Verify the signature
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -eu
+          cosign verify \
+            --certificate-identity "${GITHUB_SERVER_URL}/${GITHUB_WORKFLOW_REF}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "${REGISTRY}/${IMAGE_NAME}@${DIGEST}"
+          echo "Verified \`${REGISTRY}/${IMAGE_NAME}@${DIGEST}\`" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Report image size
         run: |
           if [ "${{ github.event_name }}" = pull_request ]; then
