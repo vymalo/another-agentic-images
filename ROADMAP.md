@@ -28,7 +28,7 @@ in both Dockerfiles, and gopls is rebuilt with that Go. Proof: `sh tools/check-p
 adam-rs#993, not re-run here.
 
 **The consumer's pin.** adam-rs's `deploy/coder/values.yaml` pins `1.100.0-e0ada7d` (read 2026-12-18), so the
-language servers, Python and Go 1.27.5 reach the coder. `compose.yaml` still pins `1.100.0-ad9df5b`.
+language servers, Python and Go 1.27.5 reach the coder. `compose.yaml` pins the same tag (`compose.yaml:103`).
 
 **Decided: no linux/arm64.** There is no linux/arm64 build, and none is planned (the owner decided on 2026-12-10;
 [the image guide](docs/images.md)).
