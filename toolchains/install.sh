@@ -263,8 +263,8 @@ npm install -g --no-fund --no-audit \
 
 # ---- Language servers on Node ------------------------------------------------
 # TypeScript and Python (pyright), then YAML, JSON, shell and Dockerfile
-# (adam-rs ADR 0091). vscode-langservers-extracted also brings the CSS, HTML,
-# ESLint and Markdown servers.
+# (adam-rs ADR 0091). vscode-langservers-extracted also brings the CSS, HTML and
+# ESLint servers. Its Markdown server is removed below.
 # rust-analyzer comes with rustup above and gopls with Go. typescript-language-
 # server needs a typescript that has a tsserver, and the TypeScript 7 native
 # port ships none (verified 2026-11-17: the server refuses to start with 7.0.2),
@@ -278,6 +278,21 @@ npm install -g --no-fund --no-audit \
   "vscode-langservers-extracted@${VSCODE_LANGSERVERS_EXTRACTED_VERSION}" \
   "bash-language-server@${BASH_LANGUAGE_SERVER_VERSION}" \
   "dockerfile-language-server-nodejs@${DOCKERFILE_LANGUAGE_SERVER_VERSION}"
+# No Markdown server: nothing starts it, and it alone needs domutils 3, which has
+# CVE-2026-145164 and CVE-2026-145165 (HIGH; fixed in 4.1.0, which its parents do
+# not accept). 4.10.0 is the newest release of the package (verified 2026-12-23).
+# These packages serve only that server. Read the list again when the pin moves.
+vscode_servers="$(npm root -g)/vscode-langservers-extracted"
+for package in vscode-markdown-languageservice node-html-parser css-select css-what \
+               domutils dom-serializer domhandler domelementtype entities nth-check \
+               boolbase he picomatch; do
+  [ -d "${vscode_servers}/node_modules/${package}" ] \
+    || { echo "vscode-langservers-extracted no longer brings ${package}" >&2; exit 1; }
+  rm -r "${vscode_servers:?}/node_modules/${package:?}"
+done
+rm -r "${vscode_servers:?}/lib/markdown-language-server" \
+  "${vscode_servers:?}/bin/vscode-markdown-language-server" \
+  "$(npm prefix -g)/bin/vscode-markdown-language-server"
 npm cache clean --force
 
 # ---- taplo (the TOML language server) -------------------------------------

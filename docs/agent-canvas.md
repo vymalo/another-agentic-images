@@ -28,7 +28,7 @@
 - The six of adam-rs ADR 0091 (slice L2), so the coder finds a program for a `.toml`, `.yaml`, `.json`, shell, Dockerfile and C/C++ file. The npm packages are global (`/usr/local`), `shellcheck` and `clangd` come from Debian, and `taplo` is a release binary in `/usr/local/bin`:
   - `taplo lsp stdio`: the `taplo-linux-x86_64.gz` asset of tamasfe/taplo `0.10.0`, checked against `TAPLO_SHA256` (upstream publishes no checksum file). The npm package `@taplo/cli` is a WebAssembly build, so it is not used.
   - `yaml-language-server --stdio` (`2.0.0`).
-  - `vscode-json-language-server --stdio`, from `vscode-langservers-extracted` `4.10.0`. That package also brings the CSS, HTML, ESLint and Markdown servers.
+  - `vscode-json-language-server --stdio`, from `vscode-langservers-extracted` `4.10.0`. That package also brings the CSS, HTML and ESLint servers. The image leaves out its Markdown server.
   - `bash-language-server start` (`5.8.1`). It runs `shellcheck` for its diagnostics.
   - `docker-langserver --stdio`, from `dockerfile-language-server-nodejs` `0.15.0`.
   - `clangd`, Debian's. The coder starts it with `--background-index=false`.
