@@ -151,6 +151,9 @@ RUN bash -lc 'set -e; \
       rust-analyzer --version; go version; gopls version; \
       typescript-language-server --version; tsc --version; pyright --version; \
       for c in yaml-language-server vscode-json-language-server bash-language-server docker-langserver shellcheck clangd; do command -v "$c"; done; \
+      test -z "$(command -v vscode-markdown-language-server)"; \
+      servers="$(dirname "$(dirname "$(readlink -f "$(command -v vscode-json-language-server)")")")"; \
+      test -d "$servers/node_modules"; test -z "$(find "$servers" -name domutils)"; \
       test "$(taplo --version)" = "taplo ${TAPLO_VERSION}"; clangd --version; shellcheck --version; \
       python3 --version; test ! -e /opt/python; \
       test "$(go env GOTOOLCHAIN)" = local; test ! -e /home/openhands/go; \
