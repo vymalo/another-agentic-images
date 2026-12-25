@@ -97,10 +97,10 @@ services:
       - ./dev/wiremock/anthropic/__files:/home/wiremock/__files:ro
 
   # The published workspace image, pinned by its immutable <rust>-<sha7> tag
-  # and digest (checked anonymously pullable on 2026-12-18).
+  # and digest (checked anonymously pullable on 2026-12-25).
   workspace:
     <<: *workspace
-    image: ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-e0ada7d@sha256:87f3f416b8edec05ecb97656f33781ad8e92ccfb38b757620d8826cafe90fde4
+    image: ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-6fde59f@sha256:ace24c9e635e3561a72f45a8ece787e200178dee241eee7dc9332d65db850eb7
 
   # The same image built from this checkout, as .github/workflows/workspace.yml
   # builds it: repo root as the context, the optional build secret github_token
