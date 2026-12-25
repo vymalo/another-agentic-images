@@ -30,6 +30,12 @@ adam-rs#993, not re-run here.
 **The consumer's pin.** adam-rs's `deploy/coder/values.yaml` pins `1.100.0-6fde59f` (read 2026-12-25), so the
 language servers, Python and Go 1.27.5 reach the coder. `compose.yaml` pins the same tag (`compose.yaml:103`).
 
+**Built and proven: image signing.** The three image workflows sign the pushed digest with cosign, keyless, and verify it
+right after against their own workflow identity. The first signing runs on `main` passed: `workspace`
+([50438189271](https://github.com/vymalo/another-agentic-images/actions/runs/50438189271)), then on 2026-12-25
+`agent-canvas` ([51738881215](https://github.com/vymalo/another-agentic-images/actions/runs/51738881215)) and
+`app-factory` ([51738881252](https://github.com/vymalo/another-agentic-images/actions/runs/51738881252)).
+
 **Decided: no linux/arm64.** There is no linux/arm64 build, and none is planned (the owner decided on 2026-12-10;
 [the image guide](docs/images.md)).
 
@@ -51,7 +57,6 @@ or what has never run.
 | Incomplete: started, or built but unproven | What proves it, or what has never run | Card |
 |---|---|---|
 | The three CLIs (Claude Code, Codex, OpenCode) | Run only against WireMock stand-ins; never against a real model | no card yet |
-| Image signing | The `workspace` workflow signs by digest on a push to `main` (cosign, #36) and verifies the signature right after, against its own workflow identity (#50). The first run on `main`, [50438189271](https://github.com/vymalo/another-agentic-images/actions/runs/50438189271), signed and verified. The `agent-canvas` and `app-factory` workflows have the same two steps since 2026-12-25; their first run on `main` is still to come | no card yet |
 | `agent-canvas` pin in `compose.yaml` | It is still `1.24.0-ad9df5b`, built before Go 1.27.5 (#47) and before signing. The `workspace` pin there and the `app-factory` base are `1.100.0-6fde59f` | no card yet |
 | The shared `/cache` volume | Proven on the image; sharing it across pods is a deployment's own test | no card yet |
 
