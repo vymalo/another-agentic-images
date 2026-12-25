@@ -27,7 +27,7 @@ in both Dockerfiles, and gopls is rebuilt with that Go. Proof: `sh tools/check-p
 `Build agent-canvas` jobs for `e0ada7d`, all `success`. The Trivy result that motivated it is read in
 adam-rs#993, not re-run here.
 
-**The consumer's pin.** adam-rs's `deploy/coder/values.yaml` pins `1.100.0-e0ada7d` (read 2026-12-18), so the
+**The consumer's pin.** adam-rs's `deploy/coder/values.yaml` pins `1.100.0-6fde59f` (read 2026-12-25), so the
 language servers, Python and Go 1.27.5 reach the coder. `compose.yaml` pins the same tag (`compose.yaml:103`).
 
 **Decided: no linux/arm64.** There is no linux/arm64 build, and none is planned (the owner decided on 2026-12-10;
@@ -46,13 +46,13 @@ or what has never run.
 
 | Missing: not started | What it is | Card |
 |---|---|---|
-| `workspace` as the default dev container for a repository without a `devcontainer.json` | Built on the adam-rs side (slice 7b, decided 2026-12-12, and its chart, 7c). The image is ready as a base. The consumer pins `1.100.0-e0ada7d` | adam ADR 0052 |
+| `workspace` as the default dev container for a repository without a `devcontainer.json` | Built on the adam-rs side (slice 7b, decided 2026-12-12, and its chart, 7c). The image is ready as a base. The consumer pins `1.100.0-6fde59f` | adam ADR 0052 |
 
 | Incomplete: started, or built but unproven | What proves it, or what has never run | Card |
 |---|---|---|
 | The three CLIs (Claude Code, Codex, OpenCode) | Run only against WireMock stand-ins; never against a real model | no card yet |
-| Image signing | The `workspace` workflow signs by digest on a push to `main` (cosign, #36) and verifies the signature right after, against its own workflow identity (#50). The first run on `main`, [50438189271](https://github.com/vymalo/another-agentic-images/actions/runs/50438189271), signed and verified. Only the `workspace` image is signed | no card yet |
-| `app-factory` base, Go 1.27.4 | Its `BASE_IMAGE` is the workspace image `1.100.0-5bcd8fa`, from before #47, so it carries Go 1.27.4; it has no build for `e0ada7d`. `compose.yaml` pins `ad9df5b` | no card yet |
+| Image signing | The `workspace` workflow signs by digest on a push to `main` (cosign, #36) and verifies the signature right after, against its own workflow identity (#50). The first run on `main`, [50438189271](https://github.com/vymalo/another-agentic-images/actions/runs/50438189271), signed and verified. The `agent-canvas` and `app-factory` workflows have the same two steps since 2026-12-25; their first run on `main` is still to come | no card yet |
+| `agent-canvas` pin in `compose.yaml` | It is still `1.24.0-ad9df5b`, built before Go 1.27.5 (#47) and before signing. The `workspace` pin there and the `app-factory` base are `1.100.0-6fde59f` | no card yet |
 | The shared `/cache` volume | Proven on the image; sharing it across pods is a deployment's own test | no card yet |
 
 | Needs more time | Why it is big | Card |

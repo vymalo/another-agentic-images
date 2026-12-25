@@ -47,6 +47,14 @@
 - `<agent-canvas version>-<sha7>`: immutable. Pin this in deployments.
 - `<agent-canvas version>` and `latest`: moving.
 
+**Signature:** signed and verified as [the `workspace` image](workspace.md) is, by [`agent-canvas.yml`](../.github/workflows/agent-canvas.yml). Images published before signing started (December 2026) have no signature. Verify before you pin:
+
+```sh
+cosign verify ghcr.io/vymalo/another-agentic-images/agent-canvas:<tag> \
+  --certificate-identity "https://github.com/vymalo/another-agentic-images/.github/workflows/agent-canvas.yml@refs/heads/main" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
 **Bumping:** edit the `ARG`s at the top of [`agent-canvas/Dockerfile`](../agent-canvas/Dockerfile) (and the same shared pins in `workspace/Dockerfile`). The upstream base is pinned by tag *and* digest. Merging to `main` publishes.
 
 Consumed by `WhyThatFunction/home-os` (`charts/apps/values.yaml`, Application `agent-canvas`).

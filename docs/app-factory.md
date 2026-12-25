@@ -18,6 +18,14 @@
 - **Tags:** `<rust toolchain>-<sha7>` (immutable) and `latest` (moving), matching `workspace`.
 - **Building locally against an unpushed `workspace` build:** `docker buildx build -f app-factory/Dockerfile --build-arg BASE_IMAGE=another-agentic-images/workspace:local .`.
 
+**Signature:** signed and verified as [the `workspace` image](workspace.md) is, by [`app-factory.yml`](../.github/workflows/app-factory.yml). Images published before signing started (December 2026) have no signature. Verify before you pin:
+
+```sh
+cosign verify ghcr.io/vymalo/another-agentic-images/app-factory:<tag> \
+  --certificate-identity "https://github.com/vymalo/another-agentic-images/.github/workflows/app-factory.yml@refs/heads/main" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
 ## Related
 
 - arc42: [building block view](architecture/05-building-block-view.md) · [glossary](architecture/12-glossary.md)
