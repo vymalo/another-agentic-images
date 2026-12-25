@@ -10,7 +10,6 @@
 # single RUN:
 #
 #   RUN --mount=type=bind,source=toolchains,target=/toolchains \
-#       --mount=type=secret,id=github_token \
 #       sh /toolchains/install.sh
 #
 # One RUN on purpose: the chown of /opt and every temporary download happen in
@@ -25,10 +24,21 @@
 # the base packages listed under "Prerequisites", and the smoke test.
 #
 # Required environment (no defaults: a missing pin must fail the build):
+#   RUSTUP_VERSION          rustup itself, e.g. 1.29.4
+#   RUSTUP_SHA256           sha256 of its x86_64-unknown-linux-gnu/rustup-init
 #   RUST_TOOLCHAIN          rustup toolchain, e.g. 1.100.0
 #   FLUTTER_VERSION         Flutter SDK (bundles Dart)
+#   FLUTTER_SHA256          sha256 of its flutter_linux_<FLUTTER_VERSION>-stable.tar.xz
 #   SCCACHE_VERSION         sccache, without the leading v
+#   SCCACHE_SHA256          sha256 of its x86_64-unknown-linux-musl .tar.gz
 #   CARGO_BINSTALL_VERSION  cargo-binstall, with the leading v
+#   CARGO_BINSTALL_SHA256   sha256 of its x86_64-unknown-linux-musl .tgz
+#   JUST_VERSION            just
+#   JUST_SHA256             sha256 of its x86_64-unknown-linux-musl .tar.gz
+#   CARGO_NEXTEST_VERSION   cargo-nextest
+#   CARGO_NEXTEST_SHA256    sha256 of its x86_64-unknown-linux-gnu .tar.gz
+#   CARGO_DENY_VERSION      cargo-deny
+#   CARGO_DENY_SHA256       sha256 of its x86_64-unknown-linux-musl .tar.gz
 #   CLAUDE_CODE_VERSION     @anthropic-ai/claude-code
 #   CODEX_VERSION           @openai/codex
 #   OPENCODE_VERSION        opencode-ai
@@ -65,9 +75,6 @@
 #   REMOVE_NPM              set to 1 to delete npm and npx once every global package is
 #                             installed (workspace). The package managers stay: corepack
 #                             (pnpm, yarn) does not need npm. Unset: npm stays (agent-canvas).
-#   GITHUB_TOKEN_FILE       optional build secret that lifts the GitHub API rate
-#                           limit for cargo-binstall (default /run/secrets/github_token).
-#                           Read only inside the binstall step, never layered.
 #   TOOLCHAIN_CACHE         absolute path of the package-cache directory (workspace:
 #                           /cache), where a deployment mounts one shared volume. Unset:
 #                           no such directory, the pnpm store stays under ~/.cache.
@@ -86,8 +93,12 @@
 
 set -eu
 
-: "${RUST_TOOLCHAIN:?}" "${FLUTTER_VERSION:?}" "${SCCACHE_VERSION:?}" \
-  "${CARGO_BINSTALL_VERSION:?}" "${CLAUDE_CODE_VERSION:?}" "${CODEX_VERSION:?}" \
+: "${RUSTUP_VERSION:?}" "${RUSTUP_SHA256:?}" "${RUST_TOOLCHAIN:?}" \
+  "${FLUTTER_VERSION:?}" "${FLUTTER_SHA256:?}" "${SCCACHE_VERSION:?}" "${SCCACHE_SHA256:?}" \
+  "${CARGO_BINSTALL_VERSION:?}" "${CARGO_BINSTALL_SHA256:?}" "${JUST_VERSION:?}" "${JUST_SHA256:?}" \
+  "${CARGO_NEXTEST_VERSION:?}" "${CARGO_NEXTEST_SHA256:?}" \
+  "${CARGO_DENY_VERSION:?}" "${CARGO_DENY_SHA256:?}" \
+  "${CLAUDE_CODE_VERSION:?}" "${CODEX_VERSION:?}" \
   "${OPENCODE_VERSION:?}" "${OBSCURA_VERSION:?}" "${OBSCURA_SHA256:?}" \
   "${GO_VERSION:?}" "${GO_SHA256:?}" "${GOPLS_VERSION:?}" \
   "${TYPESCRIPT_VERSION:?}" "${TYPESCRIPT_LANGUAGE_SERVER_VERSION:?}" "${PYRIGHT_VERSION:?}" \
@@ -98,7 +109,6 @@ set -eu
 TOOLCHAIN_HOME="${TOOLCHAIN_HOME:-/home/${TOOLCHAIN_USER}}"
 TOOLCHAIN_UID="${TOOLCHAIN_UID:-10001}"
 TOOLCHAIN_GID="${TOOLCHAIN_GID:-10001}"
-GITHUB_TOKEN_FILE="${GITHUB_TOKEN_FILE:-/run/secrets/github_token}"
 TOOLCHAIN_CACHE="${TOOLCHAIN_CACHE:-}"
 
 # runuser lives in /usr/sbin, which a base image's PATH may not include.
@@ -131,9 +141,15 @@ export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-# curl with the flags every download here uses; -f so an HTTP error fails.
-fetch() { # fetch <url> <dest>
+# Every download of this script goes through here, so none is used unchecked: a
+# missing digest or a file that does not match it ends the build. -f so an HTTP
+# error fails. tools/check-pins.sh refuses any other curl in this file. What
+# apt, rustup, npm, go and flutter download, they check in their own way
+# (docs/images.md, "What checks a download").
+fetch() { # fetch <url> <dest> <sha256>
+  : "${3:?no sha256 for $1}"
   curl --proto '=https' --tlsv1.2 -fsSL -o "$2" "$1"
+  printf '%s  %s\n' "$3" "$2" | sha256sum -c -
 }
 
 # ---- System packages the toolchains need -------------------------------
@@ -151,8 +167,7 @@ rm -rf /var/lib/apt/lists/*
 # /usr/local exactly like the official node image. Node 25+ no longer bundles corepack, so it is installed from npm below.
 if [ -n "${NODE_VERSION:-}" ]; then
   node_tar="node-v${NODE_VERSION}-linux-x64.tar.xz"
-  fetch "https://nodejs.org/dist/v${NODE_VERSION}/${node_tar}" "${work}/${node_tar}"
-  (cd "$work" && printf '%s  %s\n' "$NODE_SHA256" "$node_tar" | sha256sum -c -)
+  fetch "https://nodejs.org/dist/v${NODE_VERSION}/${node_tar}" "${work}/${node_tar}" "$NODE_SHA256"
   tar -xJf "${work}/${node_tar}" -C /usr/local --strip-components=1 --no-same-owner
   rm -f /usr/local/CHANGELOG.md /usr/local/LICENSE /usr/local/README.md
   rm -f "${work}/${node_tar}"
@@ -166,39 +181,45 @@ fi
 command -v corepack >/dev/null 2>&1 || { echo "node has no corepack" >&2; exit 1; }
 
 # ---- Rust --------------------------------------------------------------
-# CARGO_HOME=/opt/cargo only for the install, so the launchers land in /opt.
-fetch https://sh.rustup.rs "${work}/rustup-init.sh"
-CARGO_HOME=/opt/cargo sh "${work}/rustup-init.sh" -y --no-modify-path --profile minimal \
+# The rustup-init binary of a fixed release, not the sh.rustup.rs script, which
+# changes in place and installs the newest rustup. rustup checks each component
+# against the sha256 in the toolchain's manifest. CARGO_HOME=/opt/cargo only for
+# the install, so the launchers land in /opt.
+fetch "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" \
+  "${work}/rustup-init" "$RUSTUP_SHA256"
+chmod 0755 "${work}/rustup-init"
+CARGO_HOME=/opt/cargo "${work}/rustup-init" -y --no-modify-path --profile minimal \
   --default-toolchain "${RUST_TOOLCHAIN}" \
   -c rustfmt -c clippy -c rust-src -c llvm-tools-preview -c rust-analyzer \
   -t wasm32-unknown-unknown
 
-# ---- Cargo tools (prebuilt via cargo-binstall; compile only as a last
-#      resort). The token is exported inside this subshell only and not echoed.
-(
-  if [ -s "$GITHUB_TOKEN_FILE" ]; then
-    GITHUB_TOKEN="$(cat "$GITHUB_TOKEN_FILE")"
-    export GITHUB_TOKEN
-  fi
-  export CARGO_HOME=/opt/cargo
-  # Explicit, because an inherited CARGO_INSTALL_ROOT would win over CARGO_HOME
-  # and put these tools in the runtime user's home (cargo-binstall v1.28.0,
-  # crates/bin/src/initialise.rs: --root, CARGO_INSTALL_ROOT, install.root,
-  # CARGO_HOME; verified 2026-10-11).
-  export CARGO_INSTALL_ROOT=/opt/cargo
-  fetch "https://github.com/cargo-bins/cargo-binstall/releases/download/${CARGO_BINSTALL_VERSION}/cargo-binstall-x86_64-unknown-linux-musl.tgz" \
-    "${work}/cargo-binstall.tgz"
-  tar -xzf "${work}/cargo-binstall.tgz" -C "$work"
-  install -m 0755 "${work}/cargo-binstall" /opt/cargo/bin/cargo-binstall
-  rm -f "${work}/cargo-binstall" "${work}/cargo-binstall.tgz"
-  env PATH="/opt/cargo/bin:${PATH}" cargo binstall -y --locked just cargo-nextest cargo-deny
-  rm -rf /opt/cargo/registry /opt/cargo/git
-)
+# ---- Cargo tools (release binaries) --------------------------------------
+# just, cargo-nextest and cargo-deny from their own releases. cargo-binstall is
+# only shipped for the agent's use: the build does not install with it, because
+# it takes the newest version and most releases give it nothing to verify.
+gh=https://github.com
+fetch "${gh}/cargo-bins/cargo-binstall/releases/download/${CARGO_BINSTALL_VERSION}/cargo-binstall-x86_64-unknown-linux-musl.tgz" \
+  "${work}/cargo-binstall.tgz" "$CARGO_BINSTALL_SHA256"
+fetch "${gh}/casey/just/releases/download/${JUST_VERSION}/just-${JUST_VERSION}-x86_64-unknown-linux-musl.tar.gz" \
+  "${work}/just.tgz" "$JUST_SHA256"
+fetch "${gh}/nextest-rs/nextest/releases/download/cargo-nextest-${CARGO_NEXTEST_VERSION}/cargo-nextest-${CARGO_NEXTEST_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
+  "${work}/cargo-nextest.tgz" "$CARGO_NEXTEST_SHA256"
+deny_base="cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl"
+fetch "${gh}/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/${deny_base}.tar.gz" \
+  "${work}/cargo-deny.tgz" "$CARGO_DENY_SHA256"
+# The trap above removes these files with the rest of $work.
+tar -xzf "${work}/cargo-binstall.tgz" -C "$work" cargo-binstall
+tar -xzf "${work}/just.tgz" -C "$work" just
+tar -xzf "${work}/cargo-nextest.tgz" -C "$work" cargo-nextest
+tar -xzf "${work}/cargo-deny.tgz" -C "$work" --strip-components=1 "${deny_base}/cargo-deny"
+for tool in cargo-binstall just cargo-nextest cargo-deny; do
+  install -m 0755 "${work}/${tool}" "/opt/cargo/bin/${tool}"
+done
 
 # ---- sccache (binary only; the S3 backend is wired by the deployment) ---
 sccache_base="sccache-v${SCCACHE_VERSION}-x86_64-unknown-linux-musl"
 fetch "https://github.com/mozilla/sccache/releases/download/v${SCCACHE_VERSION}/${sccache_base}.tar.gz" \
-  "${work}/sccache.tar.gz"
+  "${work}/sccache.tar.gz" "$SCCACHE_SHA256"
 tar -xzf "${work}/sccache.tar.gz" -C "$work"
 install -m 0755 "${work}/${sccache_base}/sccache" /usr/local/bin/sccache
 rm -rf "${work:?}/${sccache_base:?}" "${work}/sccache.tar.gz"
@@ -213,8 +234,7 @@ rm -rf "${work:?}/${sccache_base:?}" "${work}/sccache.tar.gz"
 # checksum file; OBSCURA_SHA256 is the asset's own digest.
 obscura_tar="obscura-x86_64-linux.tar.gz"
 fetch "https://github.com/h4ckf0r0day/obscura/releases/download/v${OBSCURA_VERSION}/${obscura_tar}" \
-  "${work}/${obscura_tar}"
-(cd "$work" && printf '%s  %s\n' "$OBSCURA_SHA256" "$obscura_tar" | sha256sum -c -)
+  "${work}/${obscura_tar}" "$OBSCURA_SHA256"
 install -d /opt/obscura/bin
 tar -xzf "${work}/${obscura_tar}" -C /opt/obscura/bin --no-same-owner obscura obscura-worker
 rm -f "${work}/${obscura_tar}"
@@ -228,8 +248,7 @@ rm -f "${work}/${obscura_tar}"
 # cache under $work, removed below: the layer keeps only the binary.
 # GOTOOLCHAIN=local so no Go downloads another toolchain, here or at run time.
 go_tar="go${GO_VERSION}.linux-amd64.tar.gz"
-fetch "https://go.dev/dl/${go_tar}" "${work}/${go_tar}"
-(cd "$work" && printf '%s  %s\n' "$GO_SHA256" "$go_tar" | sha256sum -c -)
+fetch "https://go.dev/dl/${go_tar}" "${work}/${go_tar}" "$GO_SHA256"
 tar -xzf "${work}/${go_tar}" -C /opt --no-same-owner
 rm -f "${work}/${go_tar}"
 [ "$(GOTOOLCHAIN=local /opt/go/bin/go env GOVERSION)" = "go${GO_VERSION}" ] \
@@ -244,7 +263,7 @@ rm -rf "${work}/gopath" "${work}/gomod" "${work}/gocache"
 
 # ---- Flutter SDK (bundles Dart) ----------------------------------------
 fetch "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
-  "${work}/flutter.tar.xz"
+  "${work}/flutter.tar.xz" "$FLUTTER_SHA256"
 tar -xJf "${work}/flutter.tar.xz" -C /opt
 rm -f "${work}/flutter.tar.xz"
 git config --system --add safe.directory /opt/flutter
@@ -300,8 +319,7 @@ npm cache clean --force
 # package @taplo/cli is a WebAssembly build, so it is not used. The release has
 # no checksum file: TAPLO_SHA256 is the digest of the asset itself.
 taplo_gz="taplo-linux-x86_64.gz"
-fetch "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/${taplo_gz}" "${work}/${taplo_gz}"
-(cd "$work" && printf '%s  %s\n' "$TAPLO_SHA256" "$taplo_gz" | sha256sum -c -)
+fetch "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/${taplo_gz}" "${work}/${taplo_gz}" "$TAPLO_SHA256"
 gzip -dc "${work}/${taplo_gz}" > "${work}/taplo"
 install -m 0755 "${work}/taplo" /usr/local/bin/taplo
 rm -f "${work}/${taplo_gz}" "${work}/taplo"
@@ -317,8 +335,7 @@ rm -f "${work}/${taplo_gz}" "${work}/taplo"
 if [ -n "${PYTHON_VERSION:-}" ]; then
   py_tar="cpython-${PYTHON_VERSION}+${PYTHON_BUILD_TAG}-x86_64-unknown-linux-gnu-install_only.tar.gz"
   fetch "https://github.com/astral-sh/python-build-standalone/releases/download/${PYTHON_BUILD_TAG}/$(printf '%s' "$py_tar" | sed 's/+/%2B/')" \
-    "${work}/python.tar.gz"
-  (cd "$work" && printf '%s  %s\n' "$PYTHON_SHA256" python.tar.gz | sha256sum -c -)
+    "${work}/python.tar.gz" "$PYTHON_SHA256"
   mkdir "${work}/python-x"
   tar -xzf "${work}/python.tar.gz" -C "${work}/python-x" --no-same-owner
   mv "${work}/python-x/python" /opt/python

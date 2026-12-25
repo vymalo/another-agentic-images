@@ -42,6 +42,11 @@ right after against their own workflow identity. The first signing runs on `main
 **Built and proven: the obscura browser.** The `workspace` smoke test serves a page, runs `obscura fetch ... --screenshot`
 and asserts the PNG is non-empty (`workspace/Dockerfile`, from line 213).
 
+**Built: every download is checked, 2026-12-25.** rustup, cargo-binstall, sccache and Flutter were downloaded without a
+checksum, and `just`, `cargo-nextest` and `cargo-deny` were whatever was newest on the build day. Now each has a fixed
+version and a sha256, and `tools/check-pins.sh` fails on a download without one. [What checks a
+download](docs/images.md) names the three tools whose publisher states no checksum.
+
 **Releases.** This repository has no release-please, on purpose. It publishes `<version>-<sha7>` tags from `main`, as
 [How an image is released](docs/release-flow.md) says.
 

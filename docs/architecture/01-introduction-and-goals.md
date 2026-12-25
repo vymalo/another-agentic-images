@@ -16,7 +16,7 @@ survive a restart and a volume mounted over the home directory.
 | The tools survive mounts | Toolchains live under `/opt`, never under `$HOME` | The [layout contract](../layout-contract.md), rule 1 |
 | Every image has the same tools | One install script, and the shared pins are equal in each Dockerfile | `tools/check-pins.sh`, in every image workflow |
 | The tools work as the runtime user | The last `RUN` of each Dockerfile is a smoke test in a login shell as uid 10001 | The build fails when the smoke test fails |
-| A build is reproducible | A base image is pinned by tag and digest; a download by version and sha256 | Review, as [CONTRIBUTING.md](../../CONTRIBUTING.md) says |
+| A build is reproducible | A base image is pinned by tag and digest; a download by version and sha256 | `tools/check-pins.sh` for the downloads; review for the rest, as [CONTRIBUTING.md](../../CONTRIBUTING.md) says |
 
 ## Stakeholders
 

@@ -33,10 +33,14 @@ Every tool the images bake in and the `ARG` that pins it, generated from the Doc
 <!-- pins:start -->
 | Tool | `ARG` | `agent-canvas` | `workspace` | `app-factory` |
 |---|---|---|---|---|
+| rustup | `RUSTUP_VERSION` | 1.29.4 | 1.29.4 | inherited |
 | Rust toolchain | `RUST_TOOLCHAIN` | 1.100.0 | 1.100.0 | inherited |
 | Flutter | `FLUTTER_VERSION` | 3.50.1 | 3.50.1 | inherited |
 | sccache | `SCCACHE_VERSION` | 0.20.1 | 0.20.1 | inherited |
 | cargo-binstall | `CARGO_BINSTALL_VERSION` | v1.28.0 | v1.28.0 | inherited |
+| just | `JUST_VERSION` | 1.60.0 | 1.60.0 | inherited |
+| cargo-nextest | `CARGO_NEXTEST_VERSION` | 0.9.154 | 0.9.154 | inherited |
+| cargo-deny | `CARGO_DENY_VERSION` | 0.22.3 | 0.22.3 | inherited |
 | Claude Code | `CLAUDE_CODE_VERSION` | 2.1.332 | 2.1.332 | inherited |
 | Codex | `CODEX_VERSION` | 0.172.0 | 0.172.0 | inherited |
 | OpenCode | `OPENCODE_VERSION` | 1.19.6 | 1.19.6 | inherited |

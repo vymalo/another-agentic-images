@@ -35,10 +35,14 @@ while IFS='|' read -r label name; do
     "$label" "$name" "$(cell agent-canvas "$name")" "$(cell workspace "$name")" \
     "$(cell app-factory "$name")"
 done <<'PINS'
+rustup|RUSTUP_VERSION
 Rust toolchain|RUST_TOOLCHAIN
 Flutter|FLUTTER_VERSION
 sccache|SCCACHE_VERSION
 cargo-binstall|CARGO_BINSTALL_VERSION
+just|JUST_VERSION
+cargo-nextest|CARGO_NEXTEST_VERSION
+cargo-deny|CARGO_DENY_VERSION
 Claude Code|CLAUDE_CODE_VERSION
 Codex|CODEX_VERSION
 OpenCode|OPENCODE_VERSION

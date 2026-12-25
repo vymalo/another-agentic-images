@@ -103,9 +103,7 @@ services:
     image: ghcr.io/vymalo/another-agentic-images/workspace:1.100.0-6fde59f@sha256:ace24c9e635e3561a72f45a8ece787e200178dee241eee7dc9332d65db850eb7
 
   # The same image built from this checkout, as .github/workflows/workspace.yml
-  # builds it: repo root as the context, the optional build secret github_token
-  # (GITHUB_TOKEN_FILE=<file with a token> lifts cargo-binstall's GitHub rate
-  # limit; unset, the secret is empty, which install.sh treats as absent).
+  # builds it: repo root as the context.
   #   docker compose --profile build up -d --build workspace-build
   workspace-build:
     <<: *workspace
@@ -114,7 +112,6 @@ services:
     build:
       context: .
       dockerfile: workspace/Dockerfile
-      secrets: [github_token]
 
   # OpenHands Agent Canvas + the toolchains, pinned by tag and digest. Heavy
   # (a multi-GB pull). UI: http://localhost:8000/canvas (AGENT_CANVAS_BASE_PATH is
@@ -143,7 +140,3 @@ volumes:
   work:
   openhands-state:
   projects:
-
-secrets:
-  github_token:
-    file: ${GITHUB_TOKEN_FILE:-/dev/null}
