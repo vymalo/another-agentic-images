@@ -40,10 +40,29 @@ ARG AGENT_CANVAS_VERSION=1.24.0
 ARG AGENT_CANVAS_DIGEST=sha256:ad0829a7082a71ddfd2d16c1fae5a2172e4ca5a34eba7f03b69bd5b9b1bc54d7
 FROM ghcr.io/openhands/agent-canvas:${AGENT_CANVAS_VERSION}@${AGENT_CANVAS_DIGEST}
 
+# rustup: static.rust-lang.org/rustup/release-stable.toml says 1.29.4 (2026-12-25).
+# The digests from here to CARGO_DENY_SHA256 were compared on 2026-12-25 with what
+# the publisher states, and with the downloaded file: rustup-init.sha256 beside the
+# binary, Flutter's releases_linux.json, the .sha256 files of sccache, cargo-nextest
+# and cargo-deny, and just's SHA256SUMS. cargo-binstall publishes no checksum, only a
+# minisign signature: it verifies with the key in the crate's Cargo.toml on crates.io.
+ARG RUSTUP_VERSION=1.29.4
+ARG RUSTUP_SHA256=dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
 ARG RUST_TOOLCHAIN=1.100.0
 ARG FLUTTER_VERSION=3.50.1
+ARG FLUTTER_SHA256=4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678
 ARG SCCACHE_VERSION=0.20.1
+ARG SCCACHE_SHA256=c9f6c5a3ae84d9da0956b28c357a365827bda33f3383647fc0b67484c74a5ea9
 ARG CARGO_BINSTALL_VERSION=v1.28.0
+ARG CARGO_BINSTALL_SHA256=dad3d904258f50b0cc5ac34e6a6e8cefbada8bf65ab3da063faa1d6b534ad28a
+# The newest stable versions on crates.io on 2026-12-25; until then every build
+# installed whatever was newest that day.
+ARG JUST_VERSION=1.60.0
+ARG JUST_SHA256=c8f0c3c43a4ad4061857a491dce23427f2828f24cff2ebb6dd8d8024ba79a131
+ARG CARGO_NEXTEST_VERSION=0.9.154
+ARG CARGO_NEXTEST_SHA256=4168dffaa1d41dd9490c7027e4f59fe654d0a139cebcc96bf418d42c7c4b0e31
+ARG CARGO_DENY_VERSION=0.22.3
+ARG CARGO_DENY_SHA256=f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
 # Coding-agent CLIs (for signing in and for terminal use). The ACP adapters
 # Agent Canvas drives them through are NOT installed here — upstream already
 # bundles them (see the install step). Resolved from the npm registry; bump
@@ -128,11 +147,7 @@ ENV PATH=/home/openhands/.cargo/bin:/opt/cargo/bin:/opt/go/bin:/opt/go-tools/bin
 # into the image. OpenCode keeps its login in ~/.local/share/opencode/auth.json
 # (plus sessions and logs there), config in ~/.config/opencode and cache in
 # ~/.cache/opencode — also for the deployment to persist.
-#
-# GITHUB_TOKEN is an optional build secret that lifts the GitHub API rate
-# limit for cargo-binstall; mounted, never layered, and not echoed.
 RUN --mount=type=bind,source=toolchains,target=/toolchains \
-    --mount=type=secret,id=github_token \
     sh /toolchains/install.sh
 
 ENV DISABLE_AUTOUPDATER=1 \
@@ -144,7 +159,10 @@ USER openhands
 # obscura takes a real screenshot of a page Node serves on 127.0.0.1 (no network).
 RUN bash -lc 'set -e; \
       rustc --version; cargo --version; cargo clippy --version; rustfmt --version; \
-      just --version; cargo nextest --version; cargo deny --version; sccache --version; \
+      test "$(just --version)" = "just ${JUST_VERSION}"; \
+      cargo nextest --version | grep -F "cargo-nextest ${CARGO_NEXTEST_VERSION} "; \
+      test "$(cargo deny --version)" = "cargo-deny ${CARGO_DENY_VERSION}"; \
+      rustup --version 2>/dev/null | grep -F "rustup ${RUSTUP_VERSION} "; sccache --version; cargo binstall -V; \
       flutter --version; dart --version; node --version; command -v pnpm; \
       claude --version; codex --version; opencode --version; command -v claude-agent-acp; command -v codex-acp; \
       obscura --version; \

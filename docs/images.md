@@ -41,6 +41,17 @@ Debian base has none. `agent-canvas` keeps the Python its upstream base ships an
 environment or `pip install --user`. pip's cache is `/cache/pip` and its version check is off, both set in `/etc/pip.conf`.
 There is no linux/arm64 build (the owner decided that on 2026-12-10).
 
+**What checks a download.** Every file `toolchains/install.sh` downloads goes through its `fetch` function, which
+compares it with a sha256 pinned in the Dockerfiles. A mismatch ends the build, and `tools/check-pins.sh` refuses a
+download that skips it. The digests come from the publisher, except for three tools whose releases have no checksum
+file. For `cargo-binstall`, we verified the minisign signature by hand when we pinned the digest. For `obscura` and
+`taplo`, the digest is only that of the file we downloaded. The package managers check the rest themselves:
+
+- rustup compares each component with the sha256 in the toolchain's manifest, which it reads over TLS;
+- npm uses the registry's integrity hashes, Go its checksum database, and apt Debian's signatures;
+- `flutter precache` compares each web artifact only with the MD5 that its download server sends, so that step relies
+  on TLS (*verified 2026-12-25*, `flutter_tools/lib/src/cache.dart` at `3.50.1`).
+
 **Both run one script, `toolchains/install.sh`** (bind-mounted by each
 Dockerfile, run once as root). The recipe lives there; each Dockerfile keeps its
 base, the version `ARG`s, the `ENV` lines and the smoke test. Every tool change

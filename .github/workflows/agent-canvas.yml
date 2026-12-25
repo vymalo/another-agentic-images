@@ -17,8 +17,7 @@ name: Build agent-canvas image
 #     workspace.yml does (its header says how). `id-token: write` is for that. Only a
 #     push signs; pull requests build and never sign. Verify with the command in
 #     docs/agent-canvas.md. The identity names this file: renaming it breaks every verify.
-#   - GITHUB_TOKEN reaches the build only as a BuildKit secret (cargo-binstall
-#     rate limit); it is never baked into a layer.
+#   - The build gets no secret: every download is public, with a pinned sha256.
 #
 # Tags: `<agent-canvas version>-<sha7>` (immutable — pin THIS in deployments),
 # plus moving `<agent-canvas version>` and `latest`.
@@ -130,8 +129,6 @@ jobs:
           platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
           provenance: false
-          secrets: |
-            github_token=${{ secrets.GITHUB_TOKEN }}
           tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=registry,ref=${{ steps.meta.outputs.cache }}
           cache-to: ${{ (github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))) && format('type=registry,ref={0},mode=max', steps.meta.outputs.cache) || '' }}
@@ -179,8 +176,6 @@ jobs:
           platforms: linux/amd64
           load: true
           provenance: false
-          secrets: |
-            github_token=${{ secrets.GITHUB_TOKEN }}
           tags: ${{ steps.meta.outputs.pinned }}
           cache-from: type=registry,ref=${{ steps.meta.outputs.cache }}
 

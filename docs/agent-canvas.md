@@ -4,7 +4,7 @@
 
 | Ecosystem | Baked in |
 |---|---|
-| Rust | rustup + toolchain `1.100.0` (rustfmt, clippy, rust-src, llvm-tools-preview, `wasm32-unknown-unknown`), `just`, `cargo-nextest`, `cargo-deny`, `sccache` |
+| Rust | rustup `1.29.4` + toolchain `1.100.0` (rustfmt, clippy, rust-src, llvm-tools-preview, `wasm32-unknown-unknown`), `just` `1.60.0`, `cargo-nextest` `0.9.154`, `cargo-deny` `0.22.3`, `cargo-binstall`, `sccache` |
 | Flutter/Dart | Flutter SDK `3.50.1` (bundles Dart), web artifacts precached |
 | Node | upstream Node 24 + corepack shims (pnpm/yarn resolve each project's `packageManager`); pnpm store in `~/.cache/pnpm-store` |
 | Coding agents | Claude Code `2.1.332`, Codex `0.172.0` and OpenCode `1.19.6` CLIs (sign in, terminal use; `opencode serve`/`web`/`acp`). The ACP adapters Agent Canvas drives Claude Code and Codex through (`claude-agent-acp`, `codex-acp`, plus `gemini`) come from upstream's `/acp-node`. Self-updaters are disabled — bump via the `ARG`s |

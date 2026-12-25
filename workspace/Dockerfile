@@ -35,10 +35,29 @@ ARG DEBIAN_DIGEST=sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b048
 FROM debian:${DEBIAN_TAG}@${DEBIAN_DIGEST}
 
 # Shared pins: keep equal to agent-canvas/Dockerfile (see tools/check-pins.sh).
+# rustup: static.rust-lang.org/rustup/release-stable.toml says 1.29.4 (2026-12-25).
+# The digests from here to CARGO_DENY_SHA256 were compared on 2026-12-25 with what
+# the publisher states, and with the downloaded file: rustup-init.sha256 beside the
+# binary, Flutter's releases_linux.json, the .sha256 files of sccache, cargo-nextest
+# and cargo-deny, and just's SHA256SUMS. cargo-binstall publishes no checksum, only a
+# minisign signature: it verifies with the key in the crate's Cargo.toml on crates.io.
+ARG RUSTUP_VERSION=1.29.4
+ARG RUSTUP_SHA256=dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
 ARG RUST_TOOLCHAIN=1.100.0
 ARG FLUTTER_VERSION=3.50.1
+ARG FLUTTER_SHA256=4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678
 ARG SCCACHE_VERSION=0.20.1
+ARG SCCACHE_SHA256=c9f6c5a3ae84d9da0956b28c357a365827bda33f3383647fc0b67484c74a5ea9
 ARG CARGO_BINSTALL_VERSION=v1.28.0
+ARG CARGO_BINSTALL_SHA256=dad3d904258f50b0cc5ac34e6a6e8cefbada8bf65ab3da063faa1d6b534ad28a
+# The newest stable versions on crates.io on 2026-12-25; until then every build
+# installed whatever was newest that day.
+ARG JUST_VERSION=1.60.0
+ARG JUST_SHA256=c8f0c3c43a4ad4061857a491dce23427f2828f24cff2ebb6dd8d8024ba79a131
+ARG CARGO_NEXTEST_VERSION=0.9.154
+ARG CARGO_NEXTEST_SHA256=4168dffaa1d41dd9490c7027e4f59fe654d0a139cebcc96bf418d42c7c4b0e31
+ARG CARGO_DENY_VERSION=0.22.3
+ARG CARGO_DENY_SHA256=f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
 ARG CLAUDE_CODE_VERSION=2.1.332
 ARG CODEX_VERSION=0.172.0
 ARG OPENCODE_VERSION=1.19.6
@@ -155,11 +174,8 @@ ENV PATH=/home/agent/.cargo/bin:/opt/cargo/bin:/opt/go/bin:/opt/go-tools/bin:/op
 
 # ---- Toolchains ----------------------------------------------------------
 # One RUN, one layer: the chown of /opt and every temporary download happen in
-# it, so nothing is duplicated into a second layer. GITHUB_TOKEN is an optional
-# build secret that lifts the GitHub API rate limit for cargo-binstall;
-# mounted, never layered, and not echoed.
+# it, so nothing is duplicated into a second layer.
 RUN --mount=type=bind,source=toolchains,target=/toolchains \
-    --mount=type=secret,id=github_token \
     sh /toolchains/install.sh
 
 # ---- Package caches ----------------------------------------------------
@@ -170,9 +186,8 @@ RUN --mount=type=bind,source=toolchains,target=/toolchains \
 # mounted volume hides what the image put in /cache, so only the directory exists
 # (toolchains/install.sh creates it and points pnpm at it, in its own
 # config files) and each tool creates its own subdirectory on first use.
-# These ENV lines follow the toolchains RUN on purpose: that RUN runs
-# cargo-binstall as root, which must install into /opt/cargo, not into
-# CARGO_INSTALL_ROOT.
+# These ENV lines follow the toolchains RUN on purpose: that RUN installs rustup
+# with CARGO_HOME=/opt/cargo.
 #   CARGO_HOME: registry, git checkouts, the package-cache lock. rustup's proxies
 #     in /opt/cargo/bin (RUSTUP_HOME=/opt/rustup) need nothing in it. rustup puts
 #     $CARGO_HOME/bin first on the PATH of everything cargo starts, so keep it empty.
@@ -221,7 +236,10 @@ WORKDIR /work
 # a deployment's /home/agent volume hid the cache anyway).
 RUN bash -lc 'set -e; \
       rustc --version; cargo --version; cargo clippy --version; rustfmt --version; \
-      just --version; cargo nextest --version; cargo deny --version; sccache --version; \
+      test "$(just --version)" = "just ${JUST_VERSION}"; \
+      cargo nextest --version | grep -F "cargo-nextest ${CARGO_NEXTEST_VERSION} "; \
+      test "$(cargo deny --version)" = "cargo-deny ${CARGO_DENY_VERSION}"; \
+      rustup --version 2>/dev/null | grep -F "rustup ${RUSTUP_VERSION} "; sccache --version; cargo binstall -V; \
       flutter --version; dart --version; node --version; command -v pnpm; \
       claude --version; codex --version; opencode --version; \
       obscura --version; \
